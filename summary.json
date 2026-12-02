@@ -1,0 +1,19 @@
+{
+ "panel_variants_real": 21,
+ "vep_annotated": 21,
+ "carried_by_demo_patient": 6,
+ "carried_plp": 3,
+ "carried_vus": 2,
+ "carried_benign": 1,
+ "alerts_high": 3,
+ "alerts_moderate": 2,
+ "bundle_valid": true,
+ "bundle_resources": {
+  "Patient": 1,
+  "Specimen": 1,
+  "Observation": 6,
+  "DiagnosticReport": 1,
+  "DetectedIssue": 5
+ },
+ "generated_at_utc": "2026-12-02T08:40:51Z"
+}

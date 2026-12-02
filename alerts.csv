@@ -1,0 +1,7 @@
+gene,variant,clinvar_accession,significance,consequence,rule,severity,action
+TP53,NM_000546.6(TP53):c.838A>T (p.Arg280Ter),VCV004685939.2,Pathogenic/Likely pathogenic,stop_gained,R2-TP53-PLP,high,Genetics referral on Li-Fraumeni pathway; discuss surveillance protocol and cascade testing; flag radiation-sensitivity consideration for care team
+TP53,NM_000546.6(TP53):c.620A>G (p.Asp207Gly),VCV003972466.2,Uncertain significance,missense_variant,R3-VUS-REVIEW,moderate,No clinical action; place on variant review queue; watch ClinVar reclassification; do not use for cascade testing
+BRCA1,NM_007294.4(BRCA1):c.*1323A>G,VCV004935301.1,Likely benign,3_prime_UTR_variant,R4-BENIGN-NONE,low,No alert; benign/likely-benign finding documented only
+BRCA1,NM_007294.4(BRCA1):c.*88C>T,VCV004935306.1,Uncertain significance,3_prime_UTR_variant,R3-VUS-REVIEW,moderate,No clinical action; place on variant review queue; watch ClinVar reclassification; do not use for cascade testing
+BRCA1,NM_007294.4(BRCA1):c.4328dup (p.Asn1444fs),VCV005033167.1,Pathogenic,frameshift_variant,R1-BRCA1-PLP,high,Urgent genetics referral; HBOC risk-management discussion; cascade testing offer to first-degree relatives
+BRCA1,NM_007294.4(BRCA1):c.3114del (p.Ala1039fs),VCV004880627.2,Likely pathogenic,frameshift_variant,R1-BRCA1-PLP,high,Urgent genetics referral; HBOC risk-management discussion; cascade testing offer to first-degree relatives

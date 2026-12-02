@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Genomics Report — Demo Patient</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;margin:28px;color:#14304d;max-width:980px}
+h1{margin-bottom:2px} .warn{background:#fdf3e7;border:1px solid #b4552d;padding:10px 14px;border-radius:8px}
+table{border-collapse:collapse;width:100%;margin:12px 0} th,td{border:1px solid #d8e0e6;padding:7px 9px;text-align:left;font-size:14px}
+th{background:#14304d;color:#fff} .patient{background:#eef6f5;border-radius:8px;padding:14px 18px}
+.small{color:#5a6b7a;font-size:13px}</style></head><body>
+<h1>Clinical Genomics Report — BRCA1 / TP53 germline panel</h1>
+<p class="small">Demo Patient DEMO-001 (synthetic) · Report generated 2026-12-02T08:40:51Z ·
+Variants: real ClinVar records annotated by Ensembl VEP · FHIR bundle validated locally</p>
+<p class="warn"><b>Demonstration only — not for clinical use.</b> The patient is fictional;
+genotype assignments are synthetic. Variant classifications are real ClinVar records and
+must be re-verified before any real-world use.</p>
+<h2>Findings and CDS actions</h2>
+<table><tr><th>Gene</th><th>Variant</th><th>ClinVar significance</th><th>VEP consequence</th><th>Alert</th><th>Recommended action</th></tr>
+<tr><td>TP53</td><td>NM_000546.6(TP53):c.838A>T (p.Arg280Ter)</td><td>Pathogenic/Likely pathogenic</td><td>stop gained</td><td><b>HIGH</b></td><td>Genetics referral on Li-Fraumeni pathway; discuss surveillance protocol and cascade testing; flag radiation-sensitivity consideration for care team</td></tr><tr><td>TP53</td><td>NM_000546.6(TP53):c.620A>G (p.Asp207Gly)</td><td>Uncertain significance</td><td>missense variant</td><td><b>MODERATE</b></td><td>No clinical action; place on variant review queue; watch ClinVar reclassification; do not use for cascade testing</td></tr><tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.*1323A>G</td><td>Likely benign</td><td>3 prime UTR variant</td><td><b>LOW</b></td><td>No alert; benign/likely-benign finding documented only</td></tr><tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.*88C>T</td><td>Uncertain significance</td><td>3 prime UTR variant</td><td><b>MODERATE</b></td><td>No clinical action; place on variant review queue; watch ClinVar reclassification; do not use for cascade testing</td></tr><tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.4328dup (p.Asn1444fs)</td><td>Pathogenic</td><td>frameshift variant</td><td><b>HIGH</b></td><td>Urgent genetics referral; HBOC risk-management discussion; cascade testing offer to first-degree relatives</td></tr><tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.3114del (p.Ala1039fs)</td><td>Likely pathogenic</td><td>frameshift variant</td><td><b>HIGH</b></td><td>Urgent genetics referral; HBOC risk-management discussion; cascade testing offer to first-degree relatives</td></tr></table>
+<h2>Summary for the patient (plain language)</h2>
+<div class="patient">
+<p>Your test looked at two genes, <b>BRCA1</b> and <b>TP53</b>, which help protect against
+cancer. The test found <b>three changes that are known to raise cancer risk</b> — two in
+BRCA1 and one in TP53. This does not mean you have cancer; it means closer monitoring and
+a meeting with a genetics specialist are strongly recommended, and close blood relatives
+may also benefit from testing.</p>
+<p>Two other changes were found whose meaning is <b>not yet known</b> (called "uncertain").
+Doctors do not act on uncertain results; the laboratory will keep checking whether science
+learns more about them. One further change is <b>harmless</b> and needs no action.</p>
+<p>Please discuss these results with your care team, who can explain screening options
+and what this means for your family.</p></div>
+<h2>Appendix — full assayed panel (real ClinVar variants)</h2>
+<table><tr><th>Gene</th><th>Variant</th><th>Significance</th><th>ClinVar accession</th></tr>
+<tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.*1323A>G</td><td>Likely benign</td><td>VCV004935301.1</td></tr><tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.*1287dup</td><td>Likely benign</td><td>VCV004935302.1</td></tr><tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.*1286C>A</td><td>Likely benign</td><td>VCV004935303.1</td></tr><tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.*797C>A</td><td>Likely benign</td><td>VCV004989749.1</td></tr><tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.*732C>T</td><td>Uncertain significance</td><td>VCV004935304.1</td></tr><tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.*88C>T</td><td>Uncertain significance</td><td>VCV004935306.1</td></tr><tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.4587dup (p.Lys1530Ter)</td><td>Pathogenic</td><td>VCV004890846.1</td></tr><tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.4328dup (p.Asn1444fs)</td><td>Pathogenic</td><td>VCV005033167.1</td></tr><tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.3900_3904del (p.Cys1300_Glu1302delinsTer)</td><td>Likely pathogenic</td><td>VCV004935318.1</td></tr><tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.3814_3815insCA (p.Asn1272fs)</td><td>Pathogenic</td><td>VCV005042243.1</td></tr><tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.3504dup (p.Asp1169Ter)</td><td>Pathogenic</td><td>VCV004871826.1</td></tr><tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.3114del (p.Ala1039fs)</td><td>Likely pathogenic</td><td>VCV004880627.2</td></tr><tr><td>BRCA1</td><td>NM_007294.4(BRCA1):c.1699_1700del (p.Asn567fs)</td><td>Pathogenic</td><td>VCV004875788.2</td></tr><tr><td>TP53</td><td>NM_000546.6(TP53):c.1168_1171dup (p.Asp391delinsAlaTer)</td><td>Likely pathogenic</td><td>VCV004686570.1</td></tr><tr><td>TP53</td><td>NM_000546.6(TP53):c.838A>T (p.Arg280Ter)</td><td>Pathogenic/Likely pathogenic</td><td>VCV004685939.2</td></tr><tr><td>TP53</td><td>NM_000546.6(TP53):c.620A>G (p.Asp207Gly)</td><td>Uncertain significance</td><td>VCV003972466.2</td></tr><tr><td>TP53</td><td>NM_000546.6(TP53):c.470dup (p.Arg158fs)</td><td>Pathogenic</td><td>VCV004189278.2</td></tr><tr><td>TP53</td><td>NM_000546.6(TP53):c.424C>A (p.Pro142Thr)</td><td>Uncertain significance</td><td>VCV003972446.2</td></tr><tr><td>TP53</td><td>NM_000546.6(TP53):c.322_332delinsATTCA (p.Gly108_Leu111delinsIleGln)</td><td>Likely pathogenic</td><td>VCV004533295.1</td></tr><tr><td>TP53</td><td>NM_000546.6(TP53):c.330_331insAAACCGT (p.Leu111fs)</td><td>Pathogenic</td><td>VCV004532981.2</td></tr><tr><td>TP53</td><td>NM_000546.6(TP53):c.78del (p.Pro27fs)</td><td>Pathogenic</td><td>VCV003972465.3</td></tr></table>
+<p class="small">Provenance: NCBI ClinVar (E-utilities) snapshot and Ensembl VEP REST
+snapshot in data/. FHIR R4 bundle (Genomics Reporting patterns) in fhir_bundle.json,
+validated locally — never posted to a public server.</p>
+</body></html>

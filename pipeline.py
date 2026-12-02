@@ -1,0 +1,291 @@
+"""Clinical Genomics FHIR Pipeline: VCF -> FHIR Genomics Bundle -> CDS alerts.
+
+Inputs are real ClinVar variants annotated by Ensembl VEP (see
+fetch_clinvar.py / annotate_vep.py). The demo patient and genotype
+assignments are synthetic and labelled as such everywhere; the variants
+themselves, their coordinates, consequences and ClinVar classifications
+are real public data with per-variant provenance.
+
+FHIR output follows HL7 Genomics Reporting IG patterns: a DiagnosticReport
+(genetics) whose results are variant Observations (LOINC 69548-6) with
+gene / HGVS / allelic-state / clinical-significance components, a Specimen,
+and DetectedIssue resources carrying the CDS alerts. The bundle is
+validated locally; it is never posted to a public server.
+"""
+import csv
+import json
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
+HERE = Path(__file__).parent
+DATA = HERE / "data"
+
+# Synthetic demo-patient genotype assignments (accession -> genotype).
+# The variants are real; which of them this fictional patient "carries"
+# is a demonstration assignment, stated in every output.
+CARRIED = {
+    "VCV005033167.1": "0/1",   # BRCA1 c.4328dup Pathogenic
+    "VCV004880627.2": "0/1",   # BRCA1 c.3114del Likely pathogenic
+    "VCV004685939.2": "0/1",   # TP53 p.Arg280Ter Pathogenic/Likely pathogenic
+    "VCV004935306.1": "0/1",   # BRCA1 c.*88C>T VUS
+    "VCV003972466.2": "0/1",   # TP53 p.Asp207Gly VUS
+    "VCV004935301.1": "1/1",   # BRCA1 c.*1323A>G Likely benign
+}
+
+SIG_LOINC = {  # LOINC answer list for 53037-8 clinical significance
+    "Pathogenic": ("LA6668-3", "Pathogenic"),
+    "Likely pathogenic": ("LA26332-9", "Likely pathogenic"),
+    "Pathogenic/Likely pathogenic": ("LA6668-3", "Pathogenic"),
+    "Uncertain significance": ("LA26333-7", "Uncertain significance"),
+    "Likely benign": ("LA26334-5", "Likely benign"),
+    "Benign": ("LA6669-1", "Benign"),
+}
+HGNC = {"BRCA1": ("HGNC:1100", "BRCA1"), "TP53": ("HGNC:11998", "TP53")}
+
+
+def sig_class(sig):
+    s = sig.lower()
+    if "pathogenic" in s and "benign" not in s:
+        return "P/LP"
+    if "uncertain" in s:
+        return "VUS"
+    return "B/LB"
+
+
+def build_vcf(variants, carried):
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
+    lines = [
+        "##fileformat=VCFv4.2",
+        f"##fileDate={stamp}",
+        "##source=ClinicalGenomicsFHIRPipeline (ClinVar-derived panel, GRCh38)",
+        "##reference=GRCh38",
+        '##contig=<ID=17,length=83257441>',
+        '##INFO=<ID=GENE,Number=1,Type=String,Description="Gene symbol">',
+        '##INFO=<ID=CLINVAR,Number=1,Type=String,Description="ClinVar accession">',
+        '##INFO=<ID=CLNSIG,Number=1,Type=String,Description="ClinVar germline significance">',
+        '##INFO=<ID=CSQ,Number=1,Type=String,Description="VEP most severe consequence">',
+        '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype (synthetic demo assignment)">',
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tDEMO_PATIENT",
+    ]
+    rows = [v for v in variants if v["accession_version"] in carried]
+    rows.sort(key=lambda v: v["pos_grch38"])
+    for v in rows:
+        info = (f"GENE={v['gene']};CLINVAR={v['accession_version']};"
+                f"CLNSIG={v['clinical_significance'].replace(' ', '_')};"
+                f"CSQ={v['most_severe_consequence']}")
+        lines.append(f"{v['chrom']}\t{v['pos_grch38']}\t{v['accession_version']}\t"
+                     f"{v['ref']}\t{v['alt']}\t.\tPASS\t{info}\tGT\t"
+                     f"{carried[v['accession_version']]}")
+    return "\n".join(lines) + "\n", rows
+
+
+def cds_rules(carried_variants):
+    """Deterministic CDS rules. Returns alert dicts (also DetectedIssues)."""
+    alerts = []
+    for v in carried_variants:
+        cls = sig_class(v["clinical_significance"])
+        base = {"gene": v["gene"], "variant": v["title"],
+                "clinvar_accession": v["accession_version"],
+                "significance": v["clinical_significance"],
+                "consequence": v["most_severe_consequence"]}
+        if v["gene"] == "BRCA1" and cls == "P/LP":
+            alerts.append({**base, "rule": "R1-BRCA1-PLP", "severity": "high",
+                           "action": "Urgent genetics referral; HBOC risk-management "
+                                     "discussion; cascade testing offer to first-degree relatives"})
+        elif v["gene"] == "TP53" and cls == "P/LP":
+            alerts.append({**base, "rule": "R2-TP53-PLP", "severity": "high",
+                           "action": "Genetics referral on Li-Fraumeni pathway; discuss "
+                                     "surveillance protocol and cascade testing; flag "
+                                     "radiation-sensitivity consideration for care team"})
+        elif cls == "VUS":
+            alerts.append({**base, "rule": "R3-VUS-REVIEW", "severity": "moderate",
+                           "action": "No clinical action; place on variant review queue; "
+                                     "watch ClinVar reclassification; do not use for "
+                                     "cascade testing"})
+        else:
+            alerts.append({**base, "rule": "R4-BENIGN-NONE", "severity": "low",
+                           "action": "No alert; benign/likely-benign finding documented only"})
+    return alerts
+
+
+def cc(system, code, display):
+    return {"coding": [{"system": system, "code": code, "display": display}],
+            "text": display}
+
+
+def build_bundle(carried, alerts, stamp):
+    def uid():
+        return f"urn:uuid:{uuid.uuid4()}"
+    patient_id, specimen_id, report_id = uid(), uid(), uid()
+    entries = []
+    entries.append({"fullUrl": patient_id, "resource": {
+        "resourceType": "Patient", "id": "demo-patient-001", "active": True,
+        "name": [{"family": "Demo", "given": ["Patient"],
+                  "text": "Demo Patient (SYNTHETIC — demonstration only)"}],
+        "gender": "female", "birthDate": "1985-04-12",
+        "identifier": [{"system": "urn:demo:patient", "value": "DEMO-001"}]}})
+    entries.append({"fullUrl": specimen_id, "resource": {
+        "resourceType": "Specimen", "id": "specimen-blood-001",
+        "type": cc("http://snomed.info/sct", "119297000", "Blood specimen"),
+        "subject": {"reference": patient_id},
+        "note": [{"text": "Synthetic demo specimen"}]}})
+    obs_refs, obs_by_accession = [], {}
+    for v in carried:
+        oid = uid()
+        obs_by_accession[v["accession_version"]] = oid
+        obs_refs.append({"reference": oid})
+        gt = CARRIED[v["accession_version"]]
+        zyg = ("LA6705-3", "Heterozygous") if gt == "0/1" else ("LA6706-1", "Homozygous")
+        sig_code, sig_disp = SIG_LOINC[v["clinical_significance"]]
+        hgnc_code, hgnc_disp = HGNC[v["gene"]]
+        components = [
+            {"code": cc("http://loinc.org", "48018-6", "Gene studied [ID]"),
+             "valueCodeableConcept": cc("http://www.genenames.org", hgnc_code, hgnc_disp)},
+            {"code": cc("http://loinc.org", "48004-6", "DNA change (c.HGVS)"),
+             "valueString": v["hgvsc"] or v["title"]},
+            {"code": cc("http://loinc.org", "53037-8", "Genetic variation clinical significance"),
+             "valueCodeableConcept": cc("http://loinc.org", sig_code, sig_disp)},
+            {"code": cc("http://loinc.org", "53034-5", "Allelic state"),
+             "valueCodeableConcept": cc("http://loinc.org", zyg[0], zyg[1])},
+            {"code": cc("http://loinc.org", "69551-0", "Genomic reference sequence"),
+             "valueString": f"{v['refseq_chrom']} (GRCh38 chr{v['chrom']}:{v['pos_grch38']} {v['ref']}>{v['alt']})"},
+        ]
+        if v.get("hgvsp"):
+            components.insert(2, {
+                "code": cc("http://loinc.org", "48005-3", "Amino acid change (p.HGVS)"),
+                "valueString": v["hgvsp"]})
+        entries.append({"fullUrl": oid, "resource": {
+            "resourceType": "Observation", "id": f"variant-{v['accession']}",
+            "status": "final",
+            "category": [cc("http://terminology.hl7.org/CodeSystem/observation-category",
+                            "laboratory", "Laboratory")],
+            "code": cc("http://loinc.org", "69548-6", "Genetic variant assessment"),
+            "subject": {"reference": patient_id},
+            "specimen": {"reference": specimen_id},
+            "effectiveDateTime": stamp,
+            "valueCodeableConcept": cc("http://loinc.org", "LA9633-4", "Present"),
+            "component": components,
+            "note": [{"text": f"ClinVar {v['accession_version']} "
+                              f"({v['review_status']}); VEP consequence "
+                              f"{v['most_severe_consequence']}; SPDI {v['spdi']}"}]}})
+    n_plp = sum(1 for v in carried if sig_class(v["clinical_significance"]) == "P/LP")
+    entries.append({"fullUrl": report_id, "resource": {
+        "resourceType": "DiagnosticReport", "id": "genomics-report-001",
+        "status": "final",
+        "category": [cc("http://terminology.hl7.org/CodeSystem/v2-0074", "GE", "Genetics")],
+        "code": cc("http://loinc.org", "11502-2", "Laboratory report"),
+        "subject": {"reference": patient_id},
+        "specimen": [{"reference": specimen_id}],
+        "effectiveDateTime": stamp, "issued": stamp,
+        "result": obs_refs,
+        "conclusion": (f"Germline panel (BRCA1, TP53) on a synthetic demo patient: "
+                       f"{len(carried)} carried variants, {n_plp} pathogenic/likely "
+                       f"pathogenic. Demonstration output — not for clinical use.")}})
+    for a in alerts:
+        if a["severity"] == "low":
+            continue
+        entries.append({"fullUrl": uid(), "resource": {
+            "resourceType": "DetectedIssue",
+            "id": f"cds-{a['rule'].lower()}-{a['clinvar_accession'].lower()}",
+            "status": "preliminary",
+            "code": cc("urn:cds:rules", a["rule"], a["rule"]),
+            "severity": a["severity"],
+            "patient": {"reference": patient_id},
+            "identifiedDateTime": stamp,
+            "implicated": [{"reference": obs_by_accession[a["clinvar_accession"]]}],
+            "detail": f"{a['gene']} {a['variant']} — {a['significance']}. {a['action']}",
+            "mitigation": [{"action": cc("urn:cds:actions", "referral", a["action"]),
+                            "date": stamp}]}})
+    return {"resourceType": "Bundle", "id": "genomics-bundle-001",
+            "type": "collection", "timestamp": stamp, "entry": entries}
+
+
+ALLOWED_SYSTEMS = {"http://loinc.org", "http://snomed.info/sct",
+                   "http://www.genenames.org",
+                   "http://terminology.hl7.org/CodeSystem/observation-category",
+                   "http://terminology.hl7.org/CodeSystem/v2-0074",
+                   "urn:cds:rules", "urn:cds:actions"}
+
+
+def validate_bundle(bundle):
+    """Structural validator: required fields, reference integrity, coding."""
+    errors = []
+    urls = {e["fullUrl"] for e in bundle.get("entry", [])}
+    types = {}
+    for e in bundle.get("entry", []):
+        r = e.get("resource", {})
+        rt = r.get("resourceType")
+        types[rt] = types.get(rt, 0) + 1
+        if not r.get("id"):
+            errors.append(f"{rt} missing id")
+        def walk(node):
+            if isinstance(node, dict):
+                if "reference" in node and str(node["reference"]).startswith("urn:uuid:"):
+                    if node["reference"] not in urls:
+                        errors.append(f"unresolved reference {node['reference']}")
+                if "system" in node and "code" in node and node["system"] not in ALLOWED_SYSTEMS:
+                    errors.append(f"unexpected code system {node['system']}")
+                for v in node.values():
+                    walk(v)
+            elif isinstance(node, list):
+                for v in node:
+                    walk(v)
+        walk(r)
+        if rt == "Observation":
+            if r.get("status") != "final":
+                errors.append("Observation status not final")
+            codes = [c["coding"][0]["code"] for c in
+                     [comp["code"] for comp in r.get("component", [])]]
+            for required in ("48018-6", "53037-8", "53034-5"):
+                if required not in codes:
+                    errors.append(f"Observation missing component {required}")
+            if r["code"]["coding"][0]["code"] != "69548-6":
+                errors.append("Observation code is not LOINC 69548-6")
+        if rt == "DiagnosticReport":
+            if not r.get("result"):
+                errors.append("DiagnosticReport has no results")
+            if r.get("status") != "final":
+                errors.append("DiagnosticReport status not final")
+        if rt == "DetectedIssue" and r.get("severity") not in ("high", "moderate", "low"):
+            errors.append("DetectedIssue severity invalid")
+    for required_type in ("Patient", "Specimen", "DiagnosticReport", "Observation"):
+        if required_type not in types:
+            errors.append(f"Bundle missing {required_type}")
+    return {"valid": not errors, "errors": errors, "resource_counts": types}
+
+
+def main():
+    ann = json.loads((DATA / "annotated_variants.json").read_text())
+    variants = ann["variants"]
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    vcf, carried = build_vcf(variants, CARRIED)
+    (HERE / "demo_patient.vcf").write_text(vcf)
+    alerts = cds_rules(carried)
+    with open(HERE / "alerts.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(alerts[0]))
+        w.writeheader(); w.writerows(alerts)
+    bundle = build_bundle(carried, alerts, stamp)
+    (HERE / "fhir_bundle.json").write_text(json.dumps(bundle, indent=1))
+    validation = validate_bundle(bundle)
+    (DATA / "bundle_validation.json").write_text(json.dumps(validation, indent=1))
+    summary = {
+        "panel_variants_real": len(variants),
+        "vep_annotated": sum(v["vep_annotated"] for v in variants),
+        "carried_by_demo_patient": len(carried),
+        "carried_plp": sum(1 for v in carried if sig_class(v["clinical_significance"]) == "P/LP"),
+        "carried_vus": sum(1 for v in carried if sig_class(v["clinical_significance"]) == "VUS"),
+        "carried_benign": sum(1 for v in carried if sig_class(v["clinical_significance"]) == "B/LB"),
+        "alerts_high": sum(1 for a in alerts if a["severity"] == "high"),
+        "alerts_moderate": sum(1 for a in alerts if a["severity"] == "moderate"),
+        "bundle_valid": validation["valid"],
+        "bundle_resources": validation["resource_counts"],
+        "generated_at_utc": stamp,
+    }
+    (HERE / "summary.json").write_text(json.dumps(summary, indent=1))
+    print(json.dumps(summary, indent=1))
+    print("validation errors:", validation["errors"])
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,17 @@
+##fileformat=VCFv4.2
+##fileDate=20261202
+##source=ClinicalGenomicsFHIRPipeline (ClinVar-derived panel, GRCh38)
+##reference=GRCh38
+##contig=<ID=17,length=83257441>
+##INFO=<ID=GENE,Number=1,Type=String,Description="Gene symbol">
+##INFO=<ID=CLINVAR,Number=1,Type=String,Description="ClinVar accession">
+##INFO=<ID=CLNSIG,Number=1,Type=String,Description="ClinVar germline significance">
+##INFO=<ID=CSQ,Number=1,Type=String,Description="VEP most severe consequence">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype (synthetic demo assignment)">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	DEMO_PATIENT
+17	7673782	VCV004685939.2	T	A	.	PASS	GENE=TP53;CLINVAR=VCV004685939.2;CLNSIG=Pathogenic/Likely_pathogenic;CSQ=stop_gained	GT	0/1
+17	7674911	VCV003972466.2	T	C	.	PASS	GENE=TP53;CLINVAR=VCV003972466.2;CLNSIG=Uncertain_significance;CSQ=missense_variant	GT	0/1
+17	43044355	VCV004935301.1	T	C	.	PASS	GENE=BRCA1;CLINVAR=VCV004935301.1;CLNSIG=Likely_benign;CSQ=3_prime_UTR_variant	GT	1/1
+17	43045590	VCV004935306.1	G	A	.	PASS	GENE=BRCA1;CLINVAR=VCV004935306.1;CLNSIG=Uncertain_significance;CSQ=3_prime_UTR_variant	GT	0/1
+17	43082433	VCV005033167.1	C	CC	.	PASS	GENE=BRCA1;CLINVAR=VCV005033167.1;CLNSIG=Pathogenic;CSQ=frameshift_variant	GT	0/1
+17	43092417	VCV004880627.2	TT	T	.	PASS	GENE=BRCA1;CLINVAR=VCV004880627.2;CLNSIG=Likely_pathogenic;CSQ=frameshift_variant	GT	0/1

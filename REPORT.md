@@ -1,0 +1,52 @@
+# Clinical Genomics FHIR Pipeline — report
+
+## Question
+How does a germline variant travel from a VCF to a standards-based genomic
+report a clinician can act on — with annotation, provenance and decision
+support, and without pretending a demo patient is real?
+
+## Pipeline
+1. **Variant selection (real data):** NCBI ClinVar via E-utilities —
+   21 BRCA1/TP53 variants (pathogenic/likely-pathogenic,
+   benign controls, VUS), alleles from canonical SPDI, GRCh38. Per-variant
+   provenance: accession, review status, SPDI (`data/clinvar_snapshot_*.json`).
+2. **Annotation:** Ensembl VEP REST (batched, HGVS on, MANE transcripts) —
+   21/21 annotated; dated snapshot cached;
+   the annotator falls back to cache and says so if the API fails.
+3. **VCF:** `demo_patient.vcf` — six carried calls for a clearly labelled
+   synthetic demo patient (genotypes are demonstration assignments).
+4. **FHIR R4 bundle:** Genomics Reporting patterns — Patient, Specimen,
+   DiagnosticReport (genetics), six variant Observations (LOINC 69548-6 with
+   gene 48018-6, c.HGVS 48004-6, p.HGVS 48005-3, significance 53037-8,
+   allelic state 53034-5 components), DetectedIssue CDS alerts. A programmatic
+   validator checks required fields, reference integrity and code systems:
+   **valid = True** ({'Patient': 1, 'Specimen': 1, 'Observation': 6, 'DiagnosticReport': 1, 'DetectedIssue': 5}).
+5. **CDS rules:** BRCA1 P/LP → high alert (genetics referral, HBOC discussion,
+   cascade testing); TP53 P/LP → high alert (Li-Fraumeni pathway); VUS →
+   moderate review-queue alert with explicit no-action; benign → documented only.
+   Result: 3 high, 2 moderate alerts.
+6. **Reports:** clinician HTML report with a plain-language patient section,
+   alerts CSV, this report and a printable case study.
+
+## Carried findings (demo patient)
+3 pathogenic/likely-pathogenic (BRCA1 c.4328dup frameshift, BRCA1 c.3114del,
+TP53 p.Arg280Ter stop-gained), 2 VUS (BRCA1 c.*88C>T, TP53 p.Asp207Gly),
+1 likely-benign (BRCA1 c.*1323A>G). VEP consequences across the panel:
+frameshift-dominated P/LP set, missense VUS in TP53, 3′UTR benign/VUS in BRCA1 —
+consistent with ClinVar classifications, an internal consistency check the
+pipeline surfaces rather than hides.
+
+## Safety and honesty
+- The bundle is validated **locally only**. Even synthetic genomic reports are
+  not posted to public FHIR servers: there is no need, and the habit of
+  keeping genomic data local is the correct default.
+- Demo patient and genotypes are synthetic and labelled in every output;
+  variants, coordinates, consequences and classifications are real.
+- ClinVar classifications change; snapshots are dated and accessions cited
+  so every claim can be re-checked. Not for clinical use.
+
+## Reproduce
+```bash
+python3 fetch_clinvar.py && python3 annotate_vep.py && python3 pipeline.py
+python3 build_report.py && python3 test_project.py
+```
