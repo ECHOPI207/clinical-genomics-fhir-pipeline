@@ -1,5 +1,7 @@
 # Clinical Genomics FHIR Pipeline
 
+[![CI](https://github.com/ECHOPI207/clinical-genomics-fhir-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/ECHOPI207/clinical-genomics-fhir-pipeline/actions/workflows/ci.yml)
+
 From variant to bedside alert: a VCF becomes a clinician-ready FHIR Genomics report with decision support.
 
 ## What it does
