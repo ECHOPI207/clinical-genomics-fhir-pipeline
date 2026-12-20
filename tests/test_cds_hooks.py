@@ -139,3 +139,30 @@ def test_rules_cover_cpic_table():
     assert pheno["*2/*2"] == "Poor metabolizer"
     assert pheno["*1/*17"] == "Rapid metabolizer"
     assert set(pheno.values()) <= set(rules["recommendations"])
+
+
+@pytest.mark.parametrize("text", ["CYP2C19 *2A/*1", "CYP2C19 *1/*2.001", "cyp2c19 *2B / *1"])
+def test_sub_alleles_reduce_to_core_allele(text):
+    assert cds_hooks.normalise_diplotype(text) == "*1/*2"
+
+
+def test_card_warns_about_alternative_contraindications():
+    detail = cards(request_with("*2/*2"))[0]["detail"]
+    assert "prior stroke or TIA" in detail
+    assert "intracranial hemorrhage" in detail
+
+
+def test_cors_preflight_from_the_sandbox():
+    resp = client.options(
+        f"/cds-services/{cds_hooks.SERVICE_ID}",
+        headers={"Origin": "https://sandbox.cds-hooks.org",
+                 "Access-Control-Request-Method": "POST",
+                 "Access-Control-Request-Headers": "content-type"},
+    )
+    assert resp.status_code == 200
+    assert resp.headers["access-control-allow-origin"] == "https://sandbox.cds-hooks.org"
+
+
+def test_cors_rejects_other_origins():
+    resp = client.get("/cds-services", headers={"Origin": "https://example.org"})
+    assert "access-control-allow-origin" not in resp.headers

@@ -257,10 +257,41 @@ def test_29_qc_passes_a_good_call():
 @pytest.mark.parametrize("call, reason", [
     (_call(flt="LowQual"), "FILTER"), (_call(dp="12"), "DP"), (_call(gq="10"), "GQ"),
     (_call(ad="38,2"), "VAF"), (_call(gt="1/1", ad="20,20"), "VAF"), (_call(gt="0/0"), "GT"),
+    (_call(gt="0/1", ad="2,38"), "VAF"),
 ])
 def test_30_qc_rejects_weak_calls(call, reason):
     from vcf_qc import qc_reasons
     assert any(r.startswith(reason) for r in qc_reasons(call))
+
+
+def _multi_vcf(tmp_path, gt, ad):
+    path = tmp_path / "multi.vcf"
+    path.write_text(
+        "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\n"
+        f"chr17\t100\t.\tA\tC,T\t50\tPASS\t.\tGT:DP:GQ:AD\t{gt}:55:60:{ad}\n")
+    return path
+
+
+def test_30b_multiallelic_0_2_reads_the_second_alt(tmp_path):
+    from vcf_qc import apply_qc, read_vcf
+    _, calls = read_vcf(_multi_vcf(tmp_path, "0/2", "30,0,25"))
+    assert [(c["alt"], c["alt_index"], c["allele_gt"]) for c in calls] == [("T", 2, "0/1")]
+    passed, rejected = apply_qc(calls)
+    assert rejected == [] and passed[0]["vaf"] == round(25 / 55, 3)
+
+
+def test_30c_multiallelic_1_2_gives_two_heterozygous_calls(tmp_path):
+    from vcf_qc import apply_qc, read_vcf
+    _, calls = read_vcf(_multi_vcf(tmp_path, "1/2", "1,27,27"))
+    assert [(c["alt"], c["allele_gt"]) for c in calls] == [("C", "0/1"), ("T", "0/1")]
+    passed, _ = apply_qc(calls)
+    assert len(passed) == 2
+
+
+def test_30d_heterozygous_call_with_high_vaf_is_rejected():
+    from vcf_qc import qc_reasons
+    reasons = qc_reasons(_call(gt="0/1", ad="2,38"))
+    assert any("heterozygous" in r for r in reasons)
 
 
 def test_31_low_coverage_pathogenic_call_gets_no_alert():

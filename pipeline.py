@@ -126,7 +126,7 @@ def calls_to_panel(passed_calls, variants):
             unmatched.append(c)
             continue
         carried.append(v)
-        genotypes[v["accession_version"]] = c["sample"]["GT"].replace("|", "/")
+        genotypes[v["accession_version"]] = c.get("allele_gt") or c["sample"]["GT"].replace("|", "/")
     carried.sort(key=lambda v: v["pos_grch38"])
     return carried, genotypes, unmatched
 
