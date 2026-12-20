@@ -38,7 +38,7 @@ def read_vcf(path):
                         for kv in cols[7].split(";") if kv and kv != ".")
             calls.append({"chrom": cols[0], "pos": int(cols[1]), "id": cols[2],
                           "ref": cols[3], "alt": cols[4], "filter": cols[6],
-                          "info": info, "sample": dict(zip(fmt, values))})
+                          "info": info, "sample": dict(zip(fmt, values, strict=False))})
     return sample, calls
 
 

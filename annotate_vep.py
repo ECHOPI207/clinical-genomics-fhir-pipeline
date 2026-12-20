@@ -6,7 +6,7 @@ summary — it never invents annotations.
 """
 import json
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import requests
@@ -72,7 +72,7 @@ def simplify(variant, vep):
 
 def main():
     variants = json.loads((DATA / "selected_variants.json").read_text())
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     cache_path = DATA / f"vep_snapshot_{stamp}.json"
     try:
         results = call_vep([vcf_line(v) for v in variants])
@@ -82,7 +82,7 @@ def main():
     except Exception as e:  # honest fallback to any earlier snapshot
         prior = sorted(DATA.glob("vep_snapshot_*.json"))
         if not prior:
-            raise RuntimeError(f"VEP unreachable and no cached snapshot: {e}")
+            raise RuntimeError(f"VEP unreachable and no cached snapshot: {e}") from e
         results = json.loads(prior[-1].read_text())["results"]
         source = f"cached snapshot {prior[-1].name} (live call failed: {e})"
     by_input = {r.get("input"): r for r in results}

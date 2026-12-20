@@ -5,25 +5,28 @@ from collections import Counter
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
-from reportlab.platypus import (Image, Paragraph, SimpleDocTemplate, Spacer,
-                                Table, TableStyle)
+from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 HERE = Path(__file__).parent
-FIG = HERE / "figures"; FIG.mkdir(exist_ok=True)
+FIG = HERE / "figures"
+FIG.mkdir(exist_ok=True)
 NAVY, TEAL, GREY, RUST = "#14304d", "#1b7f7a", "#5a6b7a", "#b4552d"
 plt.rcParams.update({"font.size": 10, "axes.edgecolor": GREY, "text.color": NAVY,
                      "axes.labelcolor": NAVY, "xtick.color": NAVY, "ytick.color": NAVY})
 
 
 def save(fig, name):
-    fig.tight_layout(); fig.savefig(FIG / name, dpi=200); plt.close(fig)
+    fig.tight_layout()
+    fig.savefig(FIG / name, dpi=200)
+    plt.close(fig)
 
 
 def main():
@@ -40,7 +43,8 @@ def main():
     ax.barh(labels, list(cons.values()), color=TEAL)
     ax.set_title("Panel variants by VEP most-severe consequence (n=21)", loc="left",
                  fontweight="bold")
-    ax.set_xlabel("variants"); ax.spines[["top", "right"]].set_visible(False)
+    ax.set_xlabel("variants")
+    ax.spines[["top", "right"]].set_visible(False)
     save(fig, "consequence_breakdown.png")
 
     sig = Counter()
@@ -63,7 +67,8 @@ def main():
            color=[RUST if x == "high" else "#c9a227" if x == "moderate" else TEAL
                   for x in sev_counts.index])
     ax.set_title("CDS alerts by severity", loc="left", fontweight="bold")
-    ax.set_ylabel("alerts"); ax.spines[["top", "right"]].set_visible(False)
+    ax.set_ylabel("alerts")
+    ax.spines[["top", "right"]].set_visible(False)
     save(fig, "alerts_by_severity.png")
 
     # Clinician report HTML

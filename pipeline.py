@@ -15,7 +15,7 @@ validated locally; it is never posted to a public server.
 import csv
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -413,6 +413,7 @@ def sha256_file(path):
 
 def main(argv=None):
     import argparse
+
     from vcf_qc import QC_THRESHOLDS, apply_qc, read_vcf
     ap = argparse.ArgumentParser(description="VCF -> QC -> FHIR Genomics bundle + CDS alerts")
     ap.add_argument("--vcf", help="patient VCF (.vcf or .vcf.gz); default: write and use the demo VCF")
@@ -445,7 +446,8 @@ def main(argv=None):
     alerts = cds_rules(carried)
     with open(HERE / "alerts.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(alerts[0]))
-        w.writeheader(); w.writerows(alerts)
+        w.writeheader()
+        w.writerows(alerts)
     clinvar = sorted(DATA.glob("clinvar_snapshot_*.json"))[-1]
     provenance = [
         {"display": f"Input VCF {vcf_path.name}", "sha256": sha256_file(vcf_path)},

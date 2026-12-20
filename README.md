@@ -35,6 +35,14 @@ python build_report.py      # figures, clinician report, REPORT.md, case study P
 python -m pytest tests/ -q  # verification tests
 ```
 
+## Development
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+ruff check . && mypy && python -m pytest      # lint, type check, tests with coverage gate
+docker build -t app . && docker run --rm app  # same run in a container
+```
+CI runs these on every push, plus the official HL7 FHIR Validator. Design decisions are recorded in `docs/adr/`.
+
 ## Layout
 - `fetch_clinvar.py`, `annotate_vep.py` — data acquisition and annotation
 - `pipeline.py` — VCF, FHIR bundle construction, structural validation, CDS rules

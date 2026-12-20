@@ -9,8 +9,17 @@ import pytest
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
-from pipeline import (PROFILE_IMPLICATION, PROFILE_VARIANT, SIG_LOINC, ZYGOSITY_LOINC,
-                      build_bundle, build_vcf, cds_rules, sig_class, validate_bundle)
+from pipeline import (
+    PROFILE_IMPLICATION,
+    PROFILE_VARIANT,
+    SIG_LOINC,
+    ZYGOSITY_LOINC,
+    build_bundle,
+    build_vcf,
+    cds_rules,
+    sig_class,
+    validate_bundle,
+)
 
 # LOINC answer codes as published on loinc.org (checked 2026-12-20).
 # 53034-5 allelic state, answer list LL381-5
@@ -264,6 +273,7 @@ def test_31_low_coverage_pathogenic_call_gets_no_alert():
 
 def test_32_gzipped_vcf_reads_the_same(tmp_path):
     import gzip
+
     from vcf_qc import read_vcf
     gz = tmp_path / "demo.vcf.gz"
     gz.write_bytes(gzip.compress((HERE / "demo_patient.vcf").read_bytes()))
