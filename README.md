@@ -20,9 +20,24 @@ python pipeline.py --vcf patient.vcf.gz      # any single-sample GRCh38 VCF, pla
 ```
 Calls pass QC only with FILTER = PASS, DP ≥ 20, GQ ≥ 30 and VAF ≥ 0.20 (het) or ≥ 0.80 (hom); every rejected call and its reasons go to `data/qc_report.json`. The demo VCF has seven calls: six pass, and a Pathogenic BRCA1 call seen in only 9 reads at 11% VAF is rejected, so it raises no alert. A FHIR `Provenance` resource records the SHA-256 of the input VCF, the ClinVar snapshot and the VEP annotation.
 
+## CDS Hooks: CYP2C19 and clopidogrel
+```bash
+uvicorn cds_hooks:app --port 8085
+curl -s localhost:8085/cds-services
+curl -s -X POST localhost:8085/cds-services/cyp2c19-clopidogrel \
+  -H 'Content-Type: application/json' -d @cds/examples/order-sign-poor-metabolizer.json
+```
+A [CDS Hooks](https://cds-hooks.org/) service on the `order-sign` hook. When a draft clopidogrel order (RxNorm 32968, or the name in the order) is about to be signed, it reads the patient's newest final CYP2C19 genotype Observation (LOINC 84413-4, gene HGNC:2621) from prefetch and applies the CPIC 2022 guideline for ACS/PCI:
+- **Poor metabolizer** (e.g. \*2/\*2): critical card, avoid clopidogrel if possible.
+- **Intermediate metabolizer** (e.g. \*1/\*2, \*2/\*17): warning card, avoid standard-dose clopidogrel if possible.
+- **Normal, rapid, ultrarapid**: no card. **No genotype on record**: info card.
+
+Actionable cards suggest replacing the order with prasugrel (RxNorm 613391) or ticagrelor (RxNorm 1116632) and carry override reasons. The rules, phenotype table and source are in `cds/cpic_cyp2c19_clopidogrel.json`, versioned apart from the code; see `docs/adr/0004-cds-hooks-rules-as-data.md`.
+
 ## Scope and limitations
 - The demo patient and its genotypes are synthetic; the variants, coordinates and ClinVar classifications are real public data with dated snapshots.
 - The HGVS service does not accept the protein change of the two BRCA1 frameshifts (c.4328dup, c.3114del) in any notation tried, so their p.HGVS stays in the Observation note rather than as a coded component.
+- The CDS Hooks rule set covers the CPIC cardiovascular (ACS/PCI) recommendation and the \*1, \*2, \*3 and \*17 alleles only; other diplotypes get an info card.
 - Not for clinical use.
 
 ## Reproduce
@@ -47,6 +62,7 @@ CI runs these on every push, plus the official HL7 FHIR Validator. Design decisi
 - `fetch_clinvar.py`, `annotate_vep.py` — data acquisition and annotation
 - `pipeline.py` — VCF, FHIR bundle construction, structural validation, CDS rules
 - `build_report.py` — figures, clinician report, case study
+- `cds_hooks.py`, `cds/` — CDS Hooks service, CPIC rule file and example request
 - `demo_patient.vcf` — demo input; `data/` — dated ClinVar/VEP snapshots
 - `REPORT.md`, `DATA_DICTIONARY.md` — methods and field definitions
 

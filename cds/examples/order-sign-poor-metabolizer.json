@@ -1,0 +1,87 @@
+{
+  "hookInstance": "d1577c69-dfbe-44ad-ba6d-3e05e953b2ea",
+  "hook": "order-sign",
+  "context": {
+    "userId": "Practitioner/demo",
+    "patientId": "demo",
+    "draftOrders": {
+      "resourceType": "Bundle",
+      "type": "collection",
+      "entry": [
+        {
+          "resource": {
+            "resourceType": "MedicationRequest",
+            "id": "clopi-1",
+            "status": "draft",
+            "intent": "order",
+            "medicationCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                  "code": "32968",
+                  "display": "clopidogrel"
+                }
+              ]
+            },
+            "subject": {
+              "reference": "Patient/demo"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "prefetch": {
+    "cyp2c19": {
+      "resourceType": "Bundle",
+      "type": "searchset",
+      "entry": [
+        {
+          "resource": {
+            "resourceType": "Observation",
+            "id": "cyp2c19-genotype",
+            "status": "final",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "84413-4",
+                  "display": "Genotype display name"
+                }
+              ]
+            },
+            "subject": {
+              "reference": "Patient/demo"
+            },
+            "effectiveDateTime": "2026-11-02T10:00:00Z",
+            "valueCodeableConcept": {
+              "text": "CYP2C19 *2/*2"
+            },
+            "component": [
+              {
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://loinc.org",
+                      "code": "48018-6",
+                      "display": "Gene studied [ID]"
+                    }
+                  ]
+                },
+                "valueCodeableConcept": {
+                  "coding": [
+                    {
+                      "system": "http://www.genenames.org/geneId",
+                      "code": "HGNC:2621",
+                      "display": "CYP2C19"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
