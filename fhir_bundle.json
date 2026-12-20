@@ -983,11 +983,11 @@
        "coding": [
         {
          "system": "http://varnomen.hgvs.org",
-         "code": "NP_009225.1:p.Asn1444LysfsTer18",
-         "display": "NP_009225.1:p.Asn1444LysfsTer18"
+         "code": "NP_009225.1:p.Asn1444fs",
+         "display": "NP_009225.1:p.Asn1444fs"
         }
        ],
-       "text": "NP_009225.1:p.Asn1444LysfsTer18"
+       "text": "NP_009225.1:p.Asn1444fs"
       }
      },
      {
@@ -1193,11 +1193,11 @@
        "coding": [
         {
          "system": "http://varnomen.hgvs.org",
-         "code": "NP_009225.1:p.Ala1039ProfsTer9",
-         "display": "NP_009225.1:p.Ala1039ProfsTer9"
+         "code": "NP_009225.1:p.Ala1039fs",
+         "display": "NP_009225.1:p.Ala1039fs"
         }
        ],
-       "text": "NP_009225.1:p.Ala1039ProfsTer9"
+       "text": "NP_009225.1:p.Ala1039fs"
       }
      },
      {
