@@ -165,11 +165,11 @@
        "coding": [
         {
          "system": "http://varnomen.hgvs.org",
-         "code": "ENST00000269305.9:c.838A>T",
-         "display": "ENST00000269305.9:c.838A>T"
+         "code": "NM_000546.6:c.838A>T",
+         "display": "NM_000546.6:c.838A>T"
         }
        ],
-       "text": "ENST00000269305.9:c.838A>T"
+       "text": "NM_000546.6:c.838A>T"
       }
      },
      {
@@ -187,11 +187,11 @@
        "coding": [
         {
          "system": "http://varnomen.hgvs.org",
-         "code": "ENSP00000269305.4:p.Arg280Ter",
-         "display": "ENSP00000269305.4:p.Arg280Ter"
+         "code": "NP_000537.3:p.Arg280Ter",
+         "display": "NP_000537.3:p.Arg280Ter"
         }
        ],
-       "text": "ENSP00000269305.4:p.Arg280Ter"
+       "text": "NP_000537.3:p.Arg280Ter"
       }
      },
      {
@@ -267,7 +267,7 @@
     ],
     "note": [
      {
-      "text": "ClinVar VCV004685939.2; VEP consequence stop_gained; SPDI NC_000017.11:7673781:T:A"
+      "text": "ClinVar VCV004685939.2; VEP consequence stop_gained on ENST00000269305.9:c.838A>T / ENSP00000269305.4:p.Arg280Ter; SPDI NC_000017.11:7673781:T:A"
      }
     ]
    }
@@ -375,11 +375,11 @@
        "coding": [
         {
          "system": "http://varnomen.hgvs.org",
-         "code": "ENST00000269305.9:c.620A>G",
-         "display": "ENST00000269305.9:c.620A>G"
+         "code": "NM_000546.6:c.620A>G",
+         "display": "NM_000546.6:c.620A>G"
         }
        ],
-       "text": "ENST00000269305.9:c.620A>G"
+       "text": "NM_000546.6:c.620A>G"
       }
      },
      {
@@ -397,11 +397,11 @@
        "coding": [
         {
          "system": "http://varnomen.hgvs.org",
-         "code": "ENSP00000269305.4:p.Asp207Gly",
-         "display": "ENSP00000269305.4:p.Asp207Gly"
+         "code": "NP_000537.3:p.Asp207Gly",
+         "display": "NP_000537.3:p.Asp207Gly"
         }
        ],
-       "text": "ENSP00000269305.4:p.Asp207Gly"
+       "text": "NP_000537.3:p.Asp207Gly"
       }
      },
      {
@@ -477,7 +477,7 @@
     ],
     "note": [
      {
-      "text": "ClinVar VCV003972466.2; VEP consequence missense_variant; SPDI NC_000017.11:7674910:T:C"
+      "text": "ClinVar VCV003972466.2; VEP consequence missense_variant on ENST00000269305.9:c.620A>G / ENSP00000269305.4:p.Asp207Gly; SPDI NC_000017.11:7674910:T:C"
      }
     ]
    }
@@ -585,11 +585,11 @@
        "coding": [
         {
          "system": "http://varnomen.hgvs.org",
-         "code": "ENST00000357654.9:c.*1323A>G",
-         "display": "ENST00000357654.9:c.*1323A>G"
+         "code": "NM_007294.4:c.*1323A>G",
+         "display": "NM_007294.4:c.*1323A>G"
         }
        ],
-       "text": "ENST00000357654.9:c.*1323A>G"
+       "text": "NM_007294.4:c.*1323A>G"
       }
      },
      {
@@ -665,7 +665,7 @@
     ],
     "note": [
      {
-      "text": "ClinVar VCV004935301.1; VEP consequence 3_prime_UTR_variant; SPDI NC_000017.11:43044354:T:C"
+      "text": "ClinVar VCV004935301.1; VEP consequence 3_prime_UTR_variant on ENST00000357654.9:c.*1323A>G; SPDI NC_000017.11:43044354:T:C"
      }
     ]
    }
@@ -773,11 +773,11 @@
        "coding": [
         {
          "system": "http://varnomen.hgvs.org",
-         "code": "ENST00000357654.9:c.*88C>T",
-         "display": "ENST00000357654.9:c.*88C>T"
+         "code": "NM_007294.4:c.*88C>T",
+         "display": "NM_007294.4:c.*88C>T"
         }
        ],
-       "text": "ENST00000357654.9:c.*88C>T"
+       "text": "NM_007294.4:c.*88C>T"
       }
      },
      {
@@ -853,7 +853,7 @@
     ],
     "note": [
      {
-      "text": "ClinVar VCV004935306.1; VEP consequence 3_prime_UTR_variant; SPDI NC_000017.11:43045589:G:A"
+      "text": "ClinVar VCV004935306.1; VEP consequence 3_prime_UTR_variant on ENST00000357654.9:c.*88C>T; SPDI NC_000017.11:43045589:G:A"
      }
     ]
    }
@@ -961,11 +961,11 @@
        "coding": [
         {
          "system": "http://varnomen.hgvs.org",
-         "code": "ENST00000357654.9:c.4328dup",
-         "display": "ENST00000357654.9:c.4328dup"
+         "code": "NM_007294.4:c.4328dup",
+         "display": "NM_007294.4:c.4328dup"
         }
        ],
-       "text": "ENST00000357654.9:c.4328dup"
+       "text": "NM_007294.4:c.4328dup"
       }
      },
      {
@@ -983,11 +983,11 @@
        "coding": [
         {
          "system": "http://varnomen.hgvs.org",
-         "code": "ENSP00000350283.3:p.Asn1444LysfsTer18",
-         "display": "ENSP00000350283.3:p.Asn1444LysfsTer18"
+         "code": "NP_009225.1:p.Asn1444LysfsTer18",
+         "display": "NP_009225.1:p.Asn1444LysfsTer18"
         }
        ],
-       "text": "ENSP00000350283.3:p.Asn1444LysfsTer18"
+       "text": "NP_009225.1:p.Asn1444LysfsTer18"
       }
      },
      {
@@ -1063,7 +1063,7 @@
     ],
     "note": [
      {
-      "text": "ClinVar VCV005033167.1; VEP consequence frameshift_variant; SPDI NC_000017.11:43082432:C:CC"
+      "text": "ClinVar VCV005033167.1; VEP consequence frameshift_variant on ENST00000357654.9:c.4328dup / ENSP00000350283.3:p.Asn1444LysfsTer18; SPDI NC_000017.11:43082432:C:CC"
      }
     ]
    }
@@ -1171,11 +1171,11 @@
        "coding": [
         {
          "system": "http://varnomen.hgvs.org",
-         "code": "ENST00000357654.9:c.3114del",
-         "display": "ENST00000357654.9:c.3114del"
+         "code": "NM_007294.4:c.3114del",
+         "display": "NM_007294.4:c.3114del"
         }
        ],
-       "text": "ENST00000357654.9:c.3114del"
+       "text": "NM_007294.4:c.3114del"
       }
      },
      {
@@ -1193,11 +1193,11 @@
        "coding": [
         {
          "system": "http://varnomen.hgvs.org",
-         "code": "ENSP00000350283.3:p.Ala1039ProfsTer9",
-         "display": "ENSP00000350283.3:p.Ala1039ProfsTer9"
+         "code": "NP_009225.1:p.Ala1039ProfsTer9",
+         "display": "NP_009225.1:p.Ala1039ProfsTer9"
         }
        ],
-       "text": "ENSP00000350283.3:p.Ala1039ProfsTer9"
+       "text": "NP_009225.1:p.Ala1039ProfsTer9"
       }
      },
      {
@@ -1273,7 +1273,7 @@
     ],
     "note": [
      {
-      "text": "ClinVar VCV004880627.2; VEP consequence frameshift_variant; SPDI NC_000017.11:43092416:TT:T"
+      "text": "ClinVar VCV004880627.2; VEP consequence frameshift_variant on ENST00000357654.9:c.3114del / ENSP00000350283.3:p.Ala1039ProfsTer9; SPDI NC_000017.11:43092416:TT:T"
      }
     ]
    }

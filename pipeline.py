@@ -49,6 +49,10 @@ ZYGOSITY_LOINC = {  # LOINC answer list LL381-5 for 53034-5 allelic state
     "1/1": ("LA6705-3", "Homozygous"),
 }
 REFSEQ_SYSTEM = "http://www.ncbi.nlm.nih.gov/refseq"
+# MANE Select RefSeq transcript -> protein accessions for the panel genes.
+# HGVS is written on RefSeq accessions (from the ClinVar title); VEP's Ensembl
+# HGVS stays in the Observation note.
+REFSEQ_PROTEIN = {"NM_007294.4": "NP_009225.1", "NM_000546.6": "NP_000537.3"}
 HGNC = {"BRCA1": ("HGNC:1100", "BRCA1"), "TP53": ("HGNC:11998", "TP53")}
 
 
@@ -142,20 +146,33 @@ def genomics_categories():
     return [cc(OBS_CATEGORY, "laboratory", "Laboratory"), cc(V2_0074, "GE", "Genetics")]
 
 
+def refseq_hgvs(v):
+    """c. and p. HGVS on RefSeq accessions, e.g. NM_007294.4:c.4328dup."""
+    title = v["title"]                      # NM_007294.4(BRCA1):c.4328dup (p.Asn1444fs)
+    transcript = title.split("(", 1)[0]
+    cdna = title.split(":", 1)[1].split(" ", 1)[0]
+    c_hgvs = f"{transcript}:{cdna}"
+    p_hgvs = None
+    if v.get("hgvsp") and transcript in REFSEQ_PROTEIN:
+        p_hgvs = f"{REFSEQ_PROTEIN[transcript]}:{v['hgvsp'].split(':', 1)[1]}"
+    return c_hgvs, p_hgvs
+
+
 def variant_observation(v, patient_ref, specimen_ref, performer_ref, stamp):
     """Variant profile (Genomics Reporting IG STU3): what was found, no interpretation."""
     zyg = ZYGOSITY_LOINC[CARRIED[v["accession_version"]]]
     hgnc_code, hgnc_disp = HGNC[v["gene"]]
+    c_hgvs, p_hgvs = refseq_hgvs(v)
     components = [
         {"code": cc("http://loinc.org", "48018-6", "Gene studied [ID]"),
          "valueCodeableConcept": cc("http://www.genenames.org", hgnc_code, hgnc_disp)},
         {"code": cc("http://loinc.org", "48004-6", "DNA change (c.HGVS)"),
-         "valueCodeableConcept": cc(HGVS_SYSTEM, v["hgvsc"] or v["title"], v["hgvsc"] or v["title"])},
+         "valueCodeableConcept": cc(HGVS_SYSTEM, c_hgvs, c_hgvs)},
     ]
-    if v.get("hgvsp"):
+    if p_hgvs:
         components.append({
             "code": cc("http://loinc.org", "48005-3", "Amino acid change (pHGVS)"),
-            "valueCodeableConcept": cc(HGVS_SYSTEM, v["hgvsp"], v["hgvsp"])})
+            "valueCodeableConcept": cc(HGVS_SYSTEM, p_hgvs, p_hgvs)})
     components += [
         {"code": cc("http://loinc.org", "53034-5", "Allelic state"),
          "valueCodeableConcept": cc("http://loinc.org", zyg[0], zyg[1])},
@@ -179,7 +196,9 @@ def variant_observation(v, patient_ref, specimen_ref, performer_ref, stamp):
         "valueCodeableConcept": cc("http://loinc.org", "LA9633-4", "Present"),
         "component": components,
         "note": [{"text": f"ClinVar {v['accession_version']}; VEP consequence "
-                          f"{v['most_severe_consequence']}; SPDI {v['spdi']}"}]}
+                          f"{v['most_severe_consequence']} on {v['hgvsc']}"
+                          + (f" / {v['hgvsp']}" if v.get('hgvsp') else "")
+                          + f"; SPDI {v['spdi']}"}]}
 
 
 def implication_observation(v, variant_ref, patient_ref, performer_ref, stamp):

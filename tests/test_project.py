@@ -221,3 +221,11 @@ def test_27_validator_rejects_an_observation_without_a_profile(bundle):
     i = entry_index(bundle, PROFILE_VARIANT)
     del broken["entry"][i]["resource"]["meta"]
     assert not validate_bundle(broken)["valid"]
+
+
+def test_28_hgvs_uses_refseq_accessions(bundle):
+    for obs in variant_observations(bundle):
+        assert component_value(obs, "48004-6")["valueCodeableConcept"]["coding"][0]["code"].startswith("NM_")
+        p = component_value(obs, "48005-3")
+        if p:
+            assert p["valueCodeableConcept"]["coding"][0]["code"].startswith("NP_")
