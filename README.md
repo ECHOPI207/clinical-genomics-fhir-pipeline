@@ -18,7 +18,7 @@ Fetches a 21-variant BRCA1/TP53 panel from ClinVar (real public variants, synthe
 ```bash
 python pipeline.py --vcf patient.vcf.gz      # any single-sample GRCh38 VCF, plain or gzipped
 ```
-Calls pass QC only with FILTER = PASS, DP ≥ 20, GQ ≥ 30 and VAF ≥ 0.20 (het) or ≥ 0.80 (hom); every rejected call and its reasons go to `data/qc_report.json`. The demo VCF has seven calls: six pass, and a Pathogenic BRCA1 call seen in only 9 reads at 11% VAF is rejected, so it raises no alert. A FHIR `Provenance` resource records the SHA-256 of the input VCF, the ClinVar snapshot and the VEP annotation.
+Calls pass QC only with FILTER = PASS, DP ≥ 20, GQ ≥ 30 and VAF between 0.20 and 0.80 (het) or ≥ 0.80 (hom); a heterozygous call above 0.80 is treated as a likely genotyping artifact. Multi-allelic records are split into one call per ALT allele in GT, with VAF read from that allele's AD over all reads, so GT 0/2 with AD 30,0,25 counts as 25 of 55; every rejected call and its reasons go to `data/qc_report.json`. The demo VCF has seven calls: six pass, and a Pathogenic BRCA1 call seen in only 9 reads at 11% VAF is rejected, so it raises no alert. A FHIR `Provenance` resource records the SHA-256 of the input VCF, the ClinVar snapshot and the VEP annotation.
 
 ## CDS Hooks: CYP2C19 and clopidogrel
 ```bash
@@ -32,7 +32,7 @@ A [CDS Hooks](https://cds-hooks.org/) service on the `order-sign` hook. When a d
 - **Intermediate metabolizer** (e.g. \*1/\*2, \*2/\*17): warning card, avoid standard-dose clopidogrel if possible.
 - **Normal, rapid, ultrarapid**: no card. **No genotype on record**: info card.
 
-Actionable cards suggest replacing the order with prasugrel (RxNorm 613391) or ticagrelor (RxNorm 1116632) and carry override reasons. The rules, phenotype table and source are in `cds/cpic_cyp2c19_clopidogrel.json`, versioned apart from the code; see `docs/adr/0004-cds-hooks-rules-as-data.md`.
+Diplotypes may use legacy sub-allele letters (\*2A) or PharmVar sub-allele numbers (\*2.001); both are read as the core allele. Actionable cards suggest replacing the order with prasugrel (RxNorm 613391) or ticagrelor (RxNorm 1116632) and carry override reasons; the card also flags the alternatives' own contraindications (prasugrel after prior stroke or TIA, ticagrelor after intracranial hemorrhage). CORS is on for `https://sandbox.cds-hooks.org` by default (`CDS_ALLOWED_ORIGINS` to change), so the service can be registered in the public CDS Hooks sandbox. The rules, phenotype table and source are in `cds/cpic_cyp2c19_clopidogrel.json`, versioned apart from the code; see `docs/adr/0004-cds-hooks-rules-as-data.md`.
 
 ## Scope and limitations
 - The demo patient and its genotypes are synthetic; the variants, coordinates and ClinVar classifications are real public data with dated snapshots.

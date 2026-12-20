@@ -6,6 +6,7 @@
   "min_dp": 20,
   "min_gq": 30,
   "min_vaf_het": 0.2,
+  "max_vaf_het": 0.8,
   "min_vaf_hom": 0.8
  },
  "calls": 7,

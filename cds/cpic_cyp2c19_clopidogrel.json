@@ -51,5 +51,7 @@
       "prasugrel": "613391"
     },
     "note": "Ingredient-level RxNorm code; product codes are matched by name in coding.display or code.text."
-  }
+  },
+  "alternatives_caution": "Check the alternatives before switching: prasugrel is contraindicated after a prior stroke or TIA and is generally not recommended at age 75 or older or under 60 kg; ticagrelor is contraindicated with a history of intracranial hemorrhage. Both are contraindicated with active pathological bleeding.",
+  "alternatives_caution_source": "FDA prescribing information for prasugrel (Effient) and ticagrelor (Brilinta)"
 }

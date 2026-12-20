@@ -16,12 +16,14 @@ Run locally::
 from __future__ import annotations
 
 import json
+import os
 import re
 import uuid
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
 RULES_PATH = Path(__file__).with_name("cds") / "cpic_cyp2c19_clopidogrel.json"
 SERVICE_ID = "cyp2c19-clopidogrel"
@@ -29,7 +31,11 @@ LOINC = "http://loinc.org"
 GENOTYPE_LOINC = "84413-4"  # Genotype display name
 GENE_STUDIED_LOINC = "48018-6"  # Gene studied [ID]
 CYP2C19_HGNC = "HGNC:2621"
-DIPLOTYPE_RE = re.compile(r"(\*\d+)\s*/\s*(\*\d+)")
+# Star alleles, including legacy sub-allele letters (*2A) and PharmVar
+# sub-allele numbers (*2.001); both reduce to the core allele (*2).
+DIPLOTYPE_RE = re.compile(
+    r"\*(\d+)(?:[a-z]|\.\d{3})?\s*/\s*\*(\d+)(?:[a-z]|\.\d{3})?", re.IGNORECASE
+)
 
 
 def load_rules(path: Path = RULES_PATH) -> dict[str, Any]:
@@ -104,8 +110,8 @@ def normalise_diplotype(text: str) -> str | None:
     match = DIPLOTYPE_RE.search(text)
     if not match:
         return None
-    a, b = sorted(match.groups(), key=lambda s: int(s[1:]))
-    return f"{a}/{b}"
+    a, b = sorted(match.groups(), key=int)
+    return f"*{a}/*{b}"
 
 
 def find_diplotype(prefetch_bundle: dict[str, Any] | None) -> str | None:
@@ -212,7 +218,8 @@ def build_cards(
             "indicator": rec["indicator"],
             "detail": (
                 f"CYP2C19 diplotype {diplotype} ({phenotype}). {rec['recommendation']} "
-                f"Recommendation strength: {rec['strength']}. Scope: {rules['scope']}"
+                f"Recommendation strength: {rec['strength']}. {rules['alternatives_caution']} "
+                f"Scope: {rules['scope']}"
             ),
             "source": _source(rules),
             "selectionBehavior": "at-most-one",
@@ -230,6 +237,16 @@ def build_cards(
 
 # ---------------------------------------------------------------- API
 app = FastAPI(title="Genomics CDS Hooks", version=RULES["version"])
+
+# CDS Hooks clients such as the public sandbox call the service from the
+# browser, so it has to answer CORS preflight requests.
+ALLOWED_ORIGINS = os.environ.get("CDS_ALLOWED_ORIGINS", "https://sandbox.cds-hooks.org").split(",")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 
 
 @app.get("/cds-services")
