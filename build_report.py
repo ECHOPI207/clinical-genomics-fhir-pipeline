@@ -5,25 +5,28 @@ from collections import Counter
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
-from reportlab.platypus import (Image, Paragraph, SimpleDocTemplate, Spacer,
-                                Table, TableStyle)
+from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 HERE = Path(__file__).parent
-FIG = HERE / "figures"; FIG.mkdir(exist_ok=True)
+FIG = HERE / "figures"
+FIG.mkdir(exist_ok=True)
 NAVY, TEAL, GREY, RUST = "#14304d", "#1b7f7a", "#5a6b7a", "#b4552d"
 plt.rcParams.update({"font.size": 10, "axes.edgecolor": GREY, "text.color": NAVY,
                      "axes.labelcolor": NAVY, "xtick.color": NAVY, "ytick.color": NAVY})
 
 
 def save(fig, name):
-    fig.tight_layout(); fig.savefig(FIG / name, dpi=200); plt.close(fig)
+    fig.tight_layout()
+    fig.savefig(FIG / name, dpi=200)
+    plt.close(fig)
 
 
 def main():
@@ -40,7 +43,8 @@ def main():
     ax.barh(labels, list(cons.values()), color=TEAL)
     ax.set_title("Panel variants by VEP most-severe consequence (n=21)", loc="left",
                  fontweight="bold")
-    ax.set_xlabel("variants"); ax.spines[["top", "right"]].set_visible(False)
+    ax.set_xlabel("variants")
+    ax.spines[["top", "right"]].set_visible(False)
     save(fig, "consequence_breakdown.png")
 
     sig = Counter()
@@ -63,7 +67,8 @@ def main():
            color=[RUST if x == "high" else "#c9a227" if x == "moderate" else TEAL
                   for x in sev_counts.index])
     ax.set_title("CDS alerts by severity", loc="left", fontweight="bold")
-    ax.set_ylabel("alerts"); ax.spines[["top", "right"]].set_visible(False)
+    ax.set_ylabel("alerts")
+    ax.spines[["top", "right"]].set_visible(False)
     save(fig, "alerts_by_severity.png")
 
     # Clinician report HTML
@@ -128,13 +133,18 @@ support, and without pretending a demo patient is real?
 2. **Annotation:** Ensembl VEP REST (batched, HGVS on, MANE transcripts) —
    {s['vep_annotated']}/{s['panel_variants_real']} annotated; dated snapshot cached;
    the annotator falls back to cache and says so if the API fails.
-3. **VCF:** `demo_patient.vcf` — six carried calls for a clearly labelled
-   synthetic demo patient (genotypes are demonstration assignments).
-4. **FHIR R4 bundle:** Genomics Reporting patterns — Patient, Specimen,
-   DiagnosticReport (genetics), six variant Observations (LOINC 69548-6 with
-   gene 48018-6, c.HGVS 48004-6, p.HGVS 48005-3, significance 53037-8,
-   allelic state 53034-5 components), DetectedIssue CDS alerts. A programmatic
-   validator checks required fields, reference integrity and code systems:
+3. **VCF and QC:** `demo_patient.vcf` — seven calls for a clearly labelled
+   synthetic demo patient (genotypes, depths and qualities are demonstration
+   assignments). QC gates (FILTER = PASS, DP ≥ 20, GQ ≥ 30, VAF ≥ 0.20 het /
+   0.80 hom) keep six; the seventh, a Pathogenic BRCA1 call seen in 9 reads at
+   11% VAF, is rejected and listed in `data/qc_report.json`, so it raises no alert.
+4. **FHIR R4 bundle:** Genomics Reporting IG STU3 profiles — Patient, Organization
+   (synthetic lab), Specimen, a Genomic Report, six Variant Observations (LOINC
+   69548-6 with gene 48018-6, c.HGVS 48004-6, p.HGVS 48005-3, allelic state 53034-5,
+   RefSeq 48013-7, ref/alt alleles), six Diagnostic Implication Observations
+   (significance 53037-8, derived from their Variant), and DetectedIssue CDS
+   alerts. The official HL7 FHIR Validator runs in CI; a programmatic
+   check in `pipeline.py` adds required fields, reference integrity and code systems:
    **valid = {s['bundle_valid']}** ({s['bundle_resources']}).
 5. **CDS rules:** BRCA1 P/LP → high alert (genetics referral, HBOC discussion,
    cascade testing); TP53 P/LP → high alert (Li-Fraumeni pathway); VUS →
@@ -177,15 +187,18 @@ python3 build_report.py && python3 -m pytest tests/ -q
 | data/selected_variants.json | 21 selected real variants |
 | data/vep_snapshot_<ts>.json | Raw Ensembl VEP REST responses |
 | data/annotated_variants.json | ClinVar + VEP merged (MANE transcript consequences) |
-| demo_patient.vcf | 6 carried calls; GT = synthetic demo assignment |
+| demo_patient.vcf | 7 calls (GT:DP:GQ:AD, synthetic); 6 pass QC |
+| data/qc_report.json | QC thresholds, rejected calls and reasons |
 
 ## FHIR bundle (fhir_bundle.json)
 Patient (synthetic, DEMO-001) · Specimen (blood, SNOMED 119297000) ·
-DiagnosticReport (LOINC 11502-2, category GE) · Observation ×6
-(LOINC 69548-6; components 48018-6 gene HGNC, 48004-6 c.HGVS, 48005-3 p.HGVS,
-53037-8 significance with LOINC answers LA6668-3/LA26332-9/LA26333-7/LA26334-5,
+Organization (synthetic lab) · DiagnosticReport (Genomic Report profile, LOINC 51969-4,
+category GE) · Variant Observation ×6 (LOINC 69548-6; components 48018-6 gene HGNC,
+48004-6 c.HGVS and 48005-3 p.HGVS coded in varnomen.hgvs.org,
 53034-5 allelic state LA6706-1/LA6705-3, 48013-7 RefSeq ID,
-69547-8 ref allele, 69551-0 alt allele) · DetectedIssue ×5 (CDS alerts).
+69547-8 ref allele, 69551-0 alt allele) · Diagnostic Implication Observation ×6
+(53037-8 significance, answers LA6668-3/LA26332-9/LA26333-7/LA26334-5/LA6675-8;
+derivedFrom its Variant) · DetectedIssue ×5 (CDS alerts).
 
 ## CDS rules (alerts.csv)
 R1-BRCA1-PLP high · R2-TP53-PLP high · R3-VUS-REVIEW moderate ·
@@ -214,7 +227,8 @@ Panel/carried/alert counts and bundle validation result, recomputed each run.
              Paragraph(f"{s['panel_variants_real']} real ClinVar BRCA1/TP53 variants (SPDI alleles, "
                        "GRCh38) annotated by Ensembl VEP on MANE transcripts; six carried calls "
                        "for a labelled synthetic demo patient; FHIR R4 Genomics Reporting "
-                       "bundle (DiagnosticReport + LOINC 69548-6 variant Observations + "
+                       "bundle on Genomics Reporting IG profiles (Genomic Report + Variant + "
+                       "Diagnostic Implication Observations + "
                        "DetectedIssue alerts) checked by a local structural validator; deterministic CDS "
                        "rules for BRCA1, TP53, VUS and benign findings.", body),
              Paragraph("Findings", h2),

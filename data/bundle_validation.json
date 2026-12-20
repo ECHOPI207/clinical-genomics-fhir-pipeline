@@ -3,9 +3,11 @@
  "errors": [],
  "resource_counts": {
   "Patient": 1,
+  "Organization": 1,
   "Specimen": 1,
-  "Observation": 6,
+  "Observation": 12,
   "DiagnosticReport": 1,
-  "DetectedIssue": 5
+  "DetectedIssue": 5,
+  "Provenance": 1
  }
 }

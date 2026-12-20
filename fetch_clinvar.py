@@ -8,7 +8,7 @@ is cached as a dated snapshot.
 """
 import json
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import requests
@@ -106,14 +106,15 @@ def pick(records, gene, wanted, n):
         key = (v["pos_grch38"], v["ref"], v["alt"])
         if key in seen:
             continue
-        seen.add(key); picked.append(v)
+        seen.add(key)
+        picked.append(v)
         if len(picked) >= n:
             break
     return picked
 
 
 def main():
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     queries = {
         "BRCA1_pathogenic": "BRCA1[gene] AND pathogenic",
         "TP53_pathogenic": "TP53[gene] AND pathogenic",
