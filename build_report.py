@@ -130,11 +130,13 @@ support, and without pretending a demo patient is real?
    the annotator falls back to cache and says so if the API fails.
 3. **VCF:** `demo_patient.vcf` — six carried calls for a clearly labelled
    synthetic demo patient (genotypes are demonstration assignments).
-4. **FHIR R4 bundle:** Genomics Reporting patterns — Patient, Specimen,
-   DiagnosticReport (genetics), six variant Observations (LOINC 69548-6 with
-   gene 48018-6, c.HGVS 48004-6, p.HGVS 48005-3, significance 53037-8,
-   allelic state 53034-5 components), DetectedIssue CDS alerts. A programmatic
-   validator checks required fields, reference integrity and code systems:
+4. **FHIR R4 bundle:** Genomics Reporting IG STU3 profiles — Patient, Organization
+   (synthetic lab), Specimen, a Genomic Report, six Variant Observations (LOINC
+   69548-6 with gene 48018-6, c.HGVS 48004-6, p.HGVS 48005-3, allelic state 53034-5,
+   RefSeq 48013-7, ref/alt alleles), six Diagnostic Implication Observations
+   (significance 53037-8, derived from their Variant), and DetectedIssue CDS
+   alerts. The official HL7 FHIR Validator runs in CI; a programmatic
+   check in `pipeline.py` adds required fields, reference integrity and code systems:
    **valid = {s['bundle_valid']}** ({s['bundle_resources']}).
 5. **CDS rules:** BRCA1 P/LP → high alert (genetics referral, HBOC discussion,
    cascade testing); TP53 P/LP → high alert (Li-Fraumeni pathway); VUS →
@@ -181,11 +183,13 @@ python3 build_report.py && python3 -m pytest tests/ -q
 
 ## FHIR bundle (fhir_bundle.json)
 Patient (synthetic, DEMO-001) · Specimen (blood, SNOMED 119297000) ·
-DiagnosticReport (LOINC 11502-2, category GE) · Observation ×6
-(LOINC 69548-6; components 48018-6 gene HGNC, 48004-6 c.HGVS, 48005-3 p.HGVS,
-53037-8 significance with LOINC answers LA6668-3/LA26332-9/LA26333-7/LA26334-5,
+Organization (synthetic lab) · DiagnosticReport (Genomic Report profile, LOINC 51969-4,
+category GE) · Variant Observation ×6 (LOINC 69548-6; components 48018-6 gene HGNC,
+48004-6 c.HGVS and 48005-3 p.HGVS coded in varnomen.hgvs.org,
 53034-5 allelic state LA6706-1/LA6705-3, 48013-7 RefSeq ID,
-69547-8 ref allele, 69551-0 alt allele) · DetectedIssue ×5 (CDS alerts).
+69547-8 ref allele, 69551-0 alt allele) · Diagnostic Implication Observation ×6
+(53037-8 significance, answers LA6668-3/LA26332-9/LA26333-7/LA26334-5/LA6675-8;
+derivedFrom its Variant) · DetectedIssue ×5 (CDS alerts).
 
 ## CDS rules (alerts.csv)
 R1-BRCA1-PLP high · R2-TP53-PLP high · R3-VUS-REVIEW moderate ·
@@ -214,7 +218,8 @@ Panel/carried/alert counts and bundle validation result, recomputed each run.
              Paragraph(f"{s['panel_variants_real']} real ClinVar BRCA1/TP53 variants (SPDI alleles, "
                        "GRCh38) annotated by Ensembl VEP on MANE transcripts; six carried calls "
                        "for a labelled synthetic demo patient; FHIR R4 Genomics Reporting "
-                       "bundle (DiagnosticReport + LOINC 69548-6 variant Observations + "
+                       "bundle on Genomics Reporting IG profiles (Genomic Report + Variant + "
+                       "Diagnostic Implication Observations + "
                        "DetectedIssue alerts) checked by a local structural validator; deterministic CDS "
                        "rules for BRCA1, TP53, VUS and benign findings.", body),
              Paragraph("Findings", h2),

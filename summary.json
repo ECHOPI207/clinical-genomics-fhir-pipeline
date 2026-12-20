@@ -10,10 +10,11 @@
  "bundle_valid": true,
  "bundle_resources": {
   "Patient": 1,
+  "Organization": 1,
   "Specimen": 1,
-  "Observation": 6,
+  "Observation": 12,
   "DiagnosticReport": 1,
   "DetectedIssue": 5
  },
- "generated_at_utc": "2026-12-20T18:15:04Z"
+ "generated_at_utc": "2026-12-02T08:39:37Z"
 }

@@ -9,7 +9,8 @@ import pytest
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
-from pipeline import SIG_LOINC, ZYGOSITY_LOINC, cds_rules, sig_class, validate_bundle
+from pipeline import (PROFILE_IMPLICATION, PROFILE_VARIANT, SIG_LOINC, ZYGOSITY_LOINC,
+                      build_bundle, build_vcf, cds_rules, sig_class, validate_bundle)
 
 # LOINC answer codes as published on loinc.org (checked 2026-12-20).
 # 53034-5 allelic state, answer list LL381-5
@@ -35,9 +36,19 @@ def annotated():
     return json.loads((HERE / "data/annotated_variants.json").read_text())["variants"]
 
 
-def variant_observations(bundle):
+def observations(bundle, profile):
     return [e["resource"] for e in bundle["entry"]
-            if e["resource"]["resourceType"] == "Observation"]
+            if e["resource"]["resourceType"] == "Observation"
+            and profile in e["resource"].get("meta", {}).get("profile", [])]
+
+
+def variant_observations(bundle):
+    return observations(bundle, PROFILE_VARIANT)
+
+
+def entry_index(bundle, profile):
+    return next(i for i, e in enumerate(bundle["entry"])
+                if profile in e["resource"].get("meta", {}).get("profile", []))
 
 
 def component_value(obs, loinc):
@@ -84,8 +95,9 @@ def test_08_delivered_bundle_validates(bundle):
     assert v["valid"], v["errors"]
 
 
-def test_09_six_variant_observations(bundle):
-    assert validate_bundle(bundle)["resource_counts"].get("Observation") == 6
+def test_09_six_variants_and_six_implications(bundle):
+    assert len(observations(bundle, PROFILE_VARIANT)) == 6
+    assert len(observations(bundle, PROFILE_IMPLICATION)) == 6
 
 
 def test_10_five_cds_detectedissues(bundle):
@@ -94,15 +106,17 @@ def test_10_five_cds_detectedissues(bundle):
 
 def test_11_validator_catches_a_missing_significance_component(bundle):
     broken = copy.deepcopy(bundle)
-    broken["entry"][2]["resource"]["component"] = [
-        c for c in broken["entry"][2]["resource"]["component"]
+    i = entry_index(bundle, PROFILE_IMPLICATION)
+    broken["entry"][i]["resource"]["component"] = [
+        c for c in broken["entry"][i]["resource"]["component"]
         if c["code"]["coding"][0]["code"] != "53037-8"]
     assert not validate_bundle(broken)["valid"]
 
 
 def test_12_validator_catches_an_unresolved_reference(bundle):
     broken = copy.deepcopy(bundle)
-    broken["entry"][2]["resource"]["subject"]["reference"] = "urn:uuid:missing"
+    i = entry_index(bundle, PROFILE_VARIANT)
+    broken["entry"][i]["resource"]["subject"]["reference"] = "urn:uuid:missing"
     assert not validate_bundle(broken)["valid"]
 
 
@@ -177,3 +191,33 @@ def test_23_no_null_values_in_bundle(bundle):
             for v in node:
                 walk(v)
     walk(bundle)
+
+
+def test_24_every_implication_derives_from_a_variant_in_the_bundle(bundle):
+    urls = {e["fullUrl"] for e in bundle["entry"]
+            if PROFILE_VARIANT in e["resource"].get("meta", {}).get("profile", [])}
+    for obs in observations(bundle, PROFILE_IMPLICATION):
+        assert obs["derivedFrom"][0]["reference"] in urls
+
+
+def test_25_hgvs_components_are_coded(bundle):
+    for obs in variant_observations(bundle):
+        c = component_value(obs, "48004-6")
+        assert c["valueCodeableConcept"]["coding"][0]["system"] == "http://varnomen.hgvs.org"
+
+
+def test_26_bundle_is_reproducible():
+    ann = json.loads((HERE / "data/annotated_variants.json").read_text())
+    from pipeline import CARRIED
+    _, carried = build_vcf(ann["variants"], CARRIED)
+    alerts = cds_rules(carried)
+    a = build_bundle(carried, alerts, "2026-12-02T08:39:37Z")
+    b = build_bundle(carried, alerts, "2026-12-02T08:39:37Z")
+    assert a == b
+
+
+def test_27_validator_rejects_an_observation_without_a_profile(bundle):
+    broken = copy.deepcopy(bundle)
+    i = entry_index(bundle, PROFILE_VARIANT)
+    del broken["entry"][i]["resource"]["meta"]
+    assert not validate_bundle(broken)["valid"]

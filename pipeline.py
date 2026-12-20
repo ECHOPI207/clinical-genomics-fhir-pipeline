@@ -122,10 +122,90 @@ def cc(system, code, display):
             "text": display}
 
 
+GR = "http://hl7.org/fhir/uv/genomics-reporting"
+PROFILE_VARIANT = f"{GR}/StructureDefinition/variant"
+PROFILE_IMPLICATION = f"{GR}/StructureDefinition/diagnostic-implication"
+PROFILE_REPORT = f"{GR}/StructureDefinition/genomic-report"
+TBD_CODES = f"{GR}/CodeSystem/tbd-codes-cs"
+HGVS_SYSTEM = "http://varnomen.hgvs.org"
+OBS_CATEGORY = "http://terminology.hl7.org/CodeSystem/observation-category"
+V2_0074 = "http://terminology.hl7.org/CodeSystem/v2-0074"
+# Stable namespace: the same inputs always give the same fullUrls.
+BUNDLE_NS = uuid.uuid5(uuid.NAMESPACE_URL, "https://github.com/ECHOPI207/clinical-genomics-fhir-pipeline")
+
+
+def uid(name):
+    return f"urn:uuid:{uuid.uuid5(BUNDLE_NS, name)}"
+
+
+def genomics_categories():
+    return [cc(OBS_CATEGORY, "laboratory", "Laboratory"), cc(V2_0074, "GE", "Genetics")]
+
+
+def variant_observation(v, patient_ref, specimen_ref, performer_ref, stamp):
+    """Variant profile (Genomics Reporting IG STU3): what was found, no interpretation."""
+    zyg = ZYGOSITY_LOINC[CARRIED[v["accession_version"]]]
+    hgnc_code, hgnc_disp = HGNC[v["gene"]]
+    components = [
+        {"code": cc("http://loinc.org", "48018-6", "Gene studied [ID]"),
+         "valueCodeableConcept": cc("http://www.genenames.org", hgnc_code, hgnc_disp)},
+        {"code": cc("http://loinc.org", "48004-6", "DNA change (c.HGVS)"),
+         "valueCodeableConcept": cc(HGVS_SYSTEM, v["hgvsc"] or v["title"], v["hgvsc"] or v["title"])},
+    ]
+    if v.get("hgvsp"):
+        components.append({
+            "code": cc("http://loinc.org", "48005-3", "Amino acid change (pHGVS)"),
+            "valueCodeableConcept": cc(HGVS_SYSTEM, v["hgvsp"], v["hgvsp"])})
+    components += [
+        {"code": cc("http://loinc.org", "53034-5", "Allelic state"),
+         "valueCodeableConcept": cc("http://loinc.org", zyg[0], zyg[1])},
+        {"code": cc("http://loinc.org", "48013-7", "Genomic reference sequence [ID]"),
+         "valueCodeableConcept": cc(REFSEQ_SYSTEM, v["refseq_chrom"], v["refseq_chrom"])},
+        {"code": cc("http://loinc.org", "69547-8", "Genomic ref allele [ID]"),
+         "valueString": v["ref"]},
+        {"code": cc("http://loinc.org", "69551-0", "Genomic alt allele [ID]"),
+         "valueString": v["alt"]},
+    ]
+    return {
+        "resourceType": "Observation", "id": f"variant-{v['accession']}",
+        "meta": {"profile": [PROFILE_VARIANT]},
+        "status": "final",
+        "category": genomics_categories(),
+        "code": cc("http://loinc.org", "69548-6", "Genetic variant assessment"),
+        "subject": {"reference": patient_ref},
+        "specimen": {"reference": specimen_ref},
+        "performer": [{"reference": performer_ref}],
+        "effectiveDateTime": stamp,
+        "valueCodeableConcept": cc("http://loinc.org", "LA9633-4", "Present"),
+        "component": components,
+        "note": [{"text": f"ClinVar {v['accession_version']}; VEP consequence "
+                          f"{v['most_severe_consequence']}; SPDI {v['spdi']}"}]}
+
+
+def implication_observation(v, variant_ref, patient_ref, performer_ref, stamp):
+    """Diagnostic Implication profile: the clinical significance of one variant."""
+    sig_code, sig_disp = SIG_LOINC[v["clinical_significance"]]
+    return {
+        "resourceType": "Observation", "id": f"implication-{v['accession']}",
+        "meta": {"profile": [PROFILE_IMPLICATION]},
+        "status": "final",
+        "category": genomics_categories(),
+        "code": cc(TBD_CODES, "diagnostic-implication", "Diagnostic Implication"),
+        "subject": {"reference": patient_ref},
+        "performer": [{"reference": performer_ref}],
+        "effectiveDateTime": stamp,
+        "derivedFrom": [{"reference": variant_ref}],
+        "component": [
+            {"code": cc("http://loinc.org", "53037-8", "Genetic variation clinical significance [Imp]"),
+             "valueCodeableConcept": cc("http://loinc.org", sig_code, sig_disp)}],
+        "note": [{"text": f"ClinVar {v['accession_version']} classification "
+                          f"({v['review_status']})"}]}
+
+
 def build_bundle(carried, alerts, stamp):
-    def uid():
-        return f"urn:uuid:{uuid.uuid4()}"
-    patient_id, specimen_id, report_id = uid(), uid(), uid()
+    patient_id, specimen_id, report_id, lab_id = (
+        uid("patient/DEMO-001"), uid("specimen/blood-001"),
+        uid("report/genomics-001"), uid("organization/demo-lab"))
     entries = []
     entries.append({"fullUrl": patient_id, "resource": {
         "resourceType": "Patient", "id": "demo-patient-001", "active": True,
@@ -133,71 +213,45 @@ def build_bundle(carried, alerts, stamp):
                   "text": "Demo Patient (SYNTHETIC — demonstration only)"}],
         "gender": "female", "birthDate": "1985-04-12",
         "identifier": [{"system": "urn:demo:patient", "value": "DEMO-001"}]}})
+    entries.append({"fullUrl": lab_id, "resource": {
+        "resourceType": "Organization", "id": "demo-genomics-lab",
+        "name": "Demo Genomics Laboratory (synthetic)"}})
     entries.append({"fullUrl": specimen_id, "resource": {
         "resourceType": "Specimen", "id": "specimen-blood-001",
         "type": cc("http://snomed.info/sct", "119297000", "Blood specimen"),
         "subject": {"reference": patient_id},
         "note": [{"text": "Synthetic demo specimen"}]}})
-    obs_refs, obs_by_accession = [], {}
+    variant_refs, implication_by_accession = [], {}
+    implication_entries = []
     for v in carried:
-        oid = uid()
-        obs_by_accession[v["accession_version"]] = oid
-        obs_refs.append({"reference": oid})
-        gt = CARRIED[v["accession_version"]]
-        zyg = ZYGOSITY_LOINC[gt]
-        sig_code, sig_disp = SIG_LOINC[v["clinical_significance"]]
-        hgnc_code, hgnc_disp = HGNC[v["gene"]]
-        components = [
-            {"code": cc("http://loinc.org", "48018-6", "Gene studied [ID]"),
-             "valueCodeableConcept": cc("http://www.genenames.org", hgnc_code, hgnc_disp)},
-            {"code": cc("http://loinc.org", "48004-6", "DNA change (c.HGVS)"),
-             "valueString": v["hgvsc"] or v["title"]},
-            {"code": cc("http://loinc.org", "53037-8", "Genetic variation clinical significance [Imp]"),
-             "valueCodeableConcept": cc("http://loinc.org", sig_code, sig_disp)},
-            {"code": cc("http://loinc.org", "53034-5", "Allelic state"),
-             "valueCodeableConcept": cc("http://loinc.org", zyg[0], zyg[1])},
-            {"code": cc("http://loinc.org", "48013-7", "Genomic reference sequence [ID]"),
-             "valueCodeableConcept": cc(REFSEQ_SYSTEM, v["refseq_chrom"], v["refseq_chrom"])},
-            {"code": cc("http://loinc.org", "69547-8", "Genomic ref allele [ID]"),
-             "valueString": v["ref"]},
-            {"code": cc("http://loinc.org", "69551-0", "Genomic alt allele [ID]"),
-             "valueString": v["alt"]},
-        ]
-        if v.get("hgvsp"):
-            components.insert(2, {
-                "code": cc("http://loinc.org", "48005-3", "Amino acid change (pHGVS)"),
-                "valueString": v["hgvsp"]})
-        entries.append({"fullUrl": oid, "resource": {
-            "resourceType": "Observation", "id": f"variant-{v['accession']}",
-            "status": "final",
-            "category": [cc("http://terminology.hl7.org/CodeSystem/observation-category",
-                            "laboratory", "Laboratory")],
-            "code": cc("http://loinc.org", "69548-6", "Genetic variant assessment"),
-            "subject": {"reference": patient_id},
-            "specimen": {"reference": specimen_id},
-            "effectiveDateTime": stamp,
-            "valueCodeableConcept": cc("http://loinc.org", "LA9633-4", "Present"),
-            "component": components,
-            "note": [{"text": f"ClinVar {v['accession_version']} "
-                              f"({v['review_status']}); VEP consequence "
-                              f"{v['most_severe_consequence']}; SPDI {v['spdi']}"}]}})
+        vid = uid(f"variant/{v['accession_version']}")
+        iid = uid(f"implication/{v['accession_version']}")
+        variant_refs.append({"reference": vid})
+        implication_by_accession[v["accession_version"]] = iid
+        entries.append({"fullUrl": vid, "resource": variant_observation(
+            v, patient_id, specimen_id, lab_id, stamp)})
+        implication_entries.append({"fullUrl": iid, "resource": implication_observation(
+            v, vid, patient_id, lab_id, stamp)})
+    entries += implication_entries
     n_plp = sum(1 for v in carried if sig_class(v["clinical_significance"]) == "P/LP")
     entries.append({"fullUrl": report_id, "resource": {
         "resourceType": "DiagnosticReport", "id": "genomics-report-001",
+        "meta": {"profile": [PROFILE_REPORT]},
         "status": "final",
-        "category": [cc("http://terminology.hl7.org/CodeSystem/v2-0074", "GE", "Genetics")],
-        "code": cc("http://loinc.org", "11502-2", "Laboratory report"),
+        "category": [cc(V2_0074, "GE", "Genetics")],
+        "code": cc("http://loinc.org", "51969-4", "Genetic analysis report"),
         "subject": {"reference": patient_id},
+        "performer": [{"reference": lab_id}],
         "specimen": [{"reference": specimen_id}],
         "effectiveDateTime": stamp, "issued": stamp,
-        "result": obs_refs,
+        "result": variant_refs + [{"reference": e["fullUrl"]} for e in implication_entries],
         "conclusion": (f"Germline panel (BRCA1, TP53) on a synthetic demo patient: "
                        f"{len(carried)} carried variants, {n_plp} pathogenic/likely "
                        f"pathogenic. Demonstration output — not for clinical use.")}})
     for a in alerts:
         if a["severity"] == "low":
             continue
-        entries.append({"fullUrl": uid(), "resource": {
+        entries.append({"fullUrl": uid(f"cds/{a['rule']}/{a['clinvar_accession']}"), "resource": {
             "resourceType": "DetectedIssue",
             "id": f"cds-{a['rule'].lower()}-{a['clinvar_accession'].lower()}",
             "status": "preliminary",
@@ -205,7 +259,7 @@ def build_bundle(carried, alerts, stamp):
             "severity": a["severity"],
             "patient": {"reference": patient_id},
             "identifiedDateTime": stamp,
-            "implicated": [{"reference": obs_by_accession[a["clinvar_accession"]]}],
+            "implicated": [{"reference": implication_by_accession[a["clinvar_accession"]]}],
             "detail": f"{a['gene']} {a['variant']} — {a['significance']}. {a['action']}",
             "mitigation": [{"action": cc("urn:cds:actions", "referral", a["action"]),
                             "date": stamp}]}})
@@ -214,6 +268,7 @@ def build_bundle(carried, alerts, stamp):
 
 
 ALLOWED_SYSTEMS = {"http://loinc.org", "http://snomed.info/sct", REFSEQ_SYSTEM,
+                   HGVS_SYSTEM, TBD_CODES,
                    "http://www.genenames.org",
                    "http://terminology.hl7.org/CodeSystem/observation-category",
                    "http://terminology.hl7.org/CodeSystem/v2-0074",
@@ -249,11 +304,21 @@ def validate_bundle(bundle):
                 errors.append("Observation status not final")
             codes = [c["coding"][0]["code"] for c in
                      [comp["code"] for comp in r.get("component", [])]]
-            for required in ("48018-6", "53037-8", "53034-5"):
+            profile = (r.get("meta", {}).get("profile") or [""])[0]
+            if profile == PROFILE_VARIANT:
+                required_components = ("48018-6", "53034-5")
+                if r["code"]["coding"][0]["code"] != "69548-6":
+                    errors.append("Variant code is not LOINC 69548-6")
+            elif profile == PROFILE_IMPLICATION:
+                required_components = ("53037-8",)
+                if not r.get("derivedFrom"):
+                    errors.append(f"{r['id']}: implication not derived from a variant")
+            else:
+                required_components = ()
+                errors.append(f"{r['id']}: Observation without a Genomics Reporting profile")
+            for required in required_components:
                 if required not in codes:
-                    errors.append(f"Observation missing component {required}")
-            if r["code"]["coding"][0]["code"] != "69548-6":
-                errors.append("Observation code is not LOINC 69548-6")
+                    errors.append(f"{r['id']}: missing component {required}")
         if rt == "DiagnosticReport":
             if not r.get("result"):
                 errors.append("DiagnosticReport has no results")
@@ -270,7 +335,8 @@ def validate_bundle(bundle):
 def main():
     ann = json.loads((DATA / "annotated_variants.json").read_text())
     variants = ann["variants"]
-    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # Stamp from the annotation snapshot, so a re-run gives the same bundle.
+    stamp = datetime.strptime(ann["annotated_at_utc"], "%Y%m%dT%H%M%SZ").strftime("%Y-%m-%dT%H:%M:%SZ")
     vcf, carried = build_vcf(variants, CARRIED)
     (HERE / "demo_patient.vcf").write_text(vcf)
     alerts = cds_rules(carried)

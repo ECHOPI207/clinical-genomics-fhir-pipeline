@@ -15,12 +15,14 @@ support, and without pretending a demo patient is real?
    the annotator falls back to cache and says so if the API fails.
 3. **VCF:** `demo_patient.vcf` — six carried calls for a clearly labelled
    synthetic demo patient (genotypes are demonstration assignments).
-4. **FHIR R4 bundle:** Genomics Reporting patterns — Patient, Specimen,
-   DiagnosticReport (genetics), six variant Observations (LOINC 69548-6 with
-   gene 48018-6, c.HGVS 48004-6, p.HGVS 48005-3, significance 53037-8,
-   allelic state 53034-5 components), DetectedIssue CDS alerts. A programmatic
-   validator checks required fields, reference integrity and code systems:
-   **valid = True** ({'Patient': 1, 'Specimen': 1, 'Observation': 6, 'DiagnosticReport': 1, 'DetectedIssue': 5}).
+4. **FHIR R4 bundle:** Genomics Reporting IG STU3 profiles — Patient, Organization
+   (synthetic lab), Specimen, a Genomic Report, six Variant Observations (LOINC
+   69548-6 with gene 48018-6, c.HGVS 48004-6, p.HGVS 48005-3, allelic state 53034-5,
+   RefSeq 48013-7, ref/alt alleles), six Diagnostic Implication Observations
+   (significance 53037-8, derived from their Variant), and DetectedIssue CDS
+   alerts. The official HL7 FHIR Validator runs in CI; a programmatic
+   check in `pipeline.py` adds required fields, reference integrity and code systems:
+   **valid = True** ({'Patient': 1, 'Organization': 1, 'Specimen': 1, 'Observation': 12, 'DiagnosticReport': 1, 'DetectedIssue': 5}).
 5. **CDS rules:** BRCA1 P/LP → high alert (genetics referral, HBOC discussion,
    cascade testing); TP53 P/LP → high alert (Li-Fraumeni pathway); VUS →
    moderate review-queue alert with explicit no-action; benign → documented only.
