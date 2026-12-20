@@ -973,28 +973,6 @@
        "coding": [
         {
          "system": "http://loinc.org",
-         "code": "48005-3",
-         "display": "Amino acid change (pHGVS)"
-        }
-       ],
-       "text": "Amino acid change (pHGVS)"
-      },
-      "valueCodeableConcept": {
-       "coding": [
-        {
-         "system": "http://varnomen.hgvs.org",
-         "code": "NP_009225.1:p.(Asn1444LysfsTer18)",
-         "display": "NP_009225.1:p.(Asn1444LysfsTer18)"
-        }
-       ],
-       "text": "NP_009225.1:p.(Asn1444LysfsTer18)"
-      }
-     },
-     {
-      "code": {
-       "coding": [
-        {
-         "system": "http://loinc.org",
          "code": "53034-5",
          "display": "Allelic state"
         }
@@ -1176,28 +1154,6 @@
         }
        ],
        "text": "NM_007294.4:c.3114del"
-      }
-     },
-     {
-      "code": {
-       "coding": [
-        {
-         "system": "http://loinc.org",
-         "code": "48005-3",
-         "display": "Amino acid change (pHGVS)"
-        }
-       ],
-       "text": "Amino acid change (pHGVS)"
-      },
-      "valueCodeableConcept": {
-       "coding": [
-        {
-         "system": "http://varnomen.hgvs.org",
-         "code": "NP_009225.1:p.(Ala1039ProfsTer9)",
-         "display": "NP_009225.1:p.(Ala1039ProfsTer9)"
-        }
-       ],
-       "text": "NP_009225.1:p.(Ala1039ProfsTer9)"
       }
      },
      {

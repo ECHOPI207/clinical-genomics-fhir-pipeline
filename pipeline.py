@@ -53,6 +53,11 @@ REFSEQ_SYSTEM = "http://www.ncbi.nlm.nih.gov/refseq"
 # HGVS is written on RefSeq accessions (from the ClinVar title); VEP's Ensembl
 # HGVS stays in the Observation note.
 REFSEQ_PROTEIN = {"NM_007294.4": "NP_009225.1", "NM_000546.6": "NP_000537.3"}
+# The HL7 terminology server's HGVS check (official validator, Dec 2026) does
+# not accept the p. form of these two BRCA1 frameshifts in any notation tried
+# (long, short, predicted). Their protein change stays in the Observation note
+# instead of being sent as a coded value the server rejects.
+P_HGVS_NOT_CONFIRMED = {"VCV005033167.1", "VCV004880627.2"}
 HGNC = {"BRCA1": ("HGNC:1100", "BRCA1"), "TP53": ("HGNC:11998", "TP53")}
 
 
@@ -154,7 +159,8 @@ def refseq_hgvs(v):
     cdna = title.split(":", 1)[1].split(" ", 1)[0]
     c_hgvs = f"{transcript}:{cdna}"
     p_hgvs = None
-    if v.get("hgvsp") and transcript in REFSEQ_PROTEIN:
+    if (v.get("hgvsp") and transcript in REFSEQ_PROTEIN
+            and v["accession_version"] not in P_HGVS_NOT_CONFIRMED):
         # protein change is predicted from the DNA change, so HGVS writes it in ()
         p_hgvs = f"{REFSEQ_PROTEIN[transcript]}:p.({v['hgvsp'].split(':p.', 1)[1]})"
     return c_hgvs, p_hgvs
