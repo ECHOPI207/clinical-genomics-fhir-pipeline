@@ -1,5 +1,5 @@
 ##fileformat=VCFv4.2
-##fileDate=20261202
+##fileDate=20261220
 ##source=ClinicalGenomicsFHIRPipeline (ClinVar-derived panel, GRCh38)
 ##reference=GRCh38
 ##contig=<ID=17,length=83257441>

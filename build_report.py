@@ -85,7 +85,7 @@ th{{background:{NAVY};color:#fff}} .patient{{background:#eef6f5;border-radius:8p
 .small{{color:{GREY};font-size:13px}}</style></head><body>
 <h1>Clinical Genomics Report — BRCA1 / TP53 germline panel</h1>
 <p class="small">Demo Patient DEMO-001 (synthetic) · Report generated {s['generated_at_utc']} ·
-Variants: real ClinVar records annotated by Ensembl VEP · FHIR bundle validated locally</p>
+Variants: real ClinVar records annotated by Ensembl VEP · FHIR bundle checked by a local structural validator</p>
 <p class="warn"><b>Demonstration only — not for clinical use.</b> The patient is fictional;
 genotype assignments are synthetic. Variant classifications are real ClinVar records and
 must be re-verified before any real-world use.</p>
@@ -109,7 +109,7 @@ and what this means for your family.</p></div>
 {panel_rows}</table>
 <p class="small">Provenance: NCBI ClinVar (E-utilities) snapshot and Ensembl VEP REST
 snapshot in data/. FHIR R4 bundle (Genomics Reporting patterns) in fhir_bundle.json,
-validated locally — never posted to a public server.</p>
+checked locally by a structural validator — never posted to a public server.</p>
 </body></html>"""
     (HERE / "clinician_report.html").write_text(html)
 
@@ -152,7 +152,7 @@ consistent with ClinVar classifications, an internal consistency check the
 pipeline surfaces rather than hides.
 
 ## Safety and honesty
-- The bundle is validated **locally only**. Even synthetic genomic reports are
+- The bundle is checked **locally only** (structural validator in `pipeline.py`). Even synthetic genomic reports are
   not posted to public FHIR servers: there is no need, and the habit of
   keeping genomic data local is the correct default.
 - Demo patient and genotypes are synthetic and labelled in every output;
@@ -163,7 +163,7 @@ pipeline surfaces rather than hides.
 ## Reproduce
 ```bash
 python3 fetch_clinvar.py && python3 annotate_vep.py && python3 pipeline.py
-python3 build_report.py && python3 test_project.py
+python3 build_report.py && python3 -m pytest tests/ -q
 ```
 """
     (HERE / "REPORT.md").write_text(report)
@@ -184,7 +184,8 @@ Patient (synthetic, DEMO-001) · Specimen (blood, SNOMED 119297000) ·
 DiagnosticReport (LOINC 11502-2, category GE) · Observation ×6
 (LOINC 69548-6; components 48018-6 gene HGNC, 48004-6 c.HGVS, 48005-3 p.HGVS,
 53037-8 significance with LOINC answers LA6668-3/LA26332-9/LA26333-7/LA26334-5,
-53034-5 allelic state, 69551-0 genomic reference) · DetectedIssue ×5 (CDS alerts).
+53034-5 allelic state LA6706-1/LA6705-3, 48013-7 RefSeq ID,
+69547-8 ref allele, 69551-0 alt allele) · DetectedIssue ×5 (CDS alerts).
 
 ## CDS rules (alerts.csv)
 R1-BRCA1-PLP high · R2-TP53-PLP high · R3-VUS-REVIEW moderate ·
@@ -214,7 +215,7 @@ Panel/carried/alert counts and bundle validation result, recomputed each run.
                        "GRCh38) annotated by Ensembl VEP on MANE transcripts; six carried calls "
                        "for a labelled synthetic demo patient; FHIR R4 Genomics Reporting "
                        "bundle (DiagnosticReport + LOINC 69548-6 variant Observations + "
-                       "DetectedIssue alerts) validated programmatically; deterministic CDS "
+                       "DetectedIssue alerts) checked by a local structural validator; deterministic CDS "
                        "rules for BRCA1, TP53, VUS and benign findings.", body),
              Paragraph("Findings", h2),
              Paragraph(f"Demo patient: {s['carried_plp']} pathogenic/likely-pathogenic "
@@ -237,16 +238,16 @@ Panel/carried/alert counts and bundle validation result, recomputed each run.
               Image(str(FIG / "significance_donut.png"), width=10.5 * cm, height=8.7 * cm),
               Paragraph("What this proves", h2),
               Paragraph("Clinical genomics informatics end to end: real variant curation "
-                        "with provenance, VEP annotation, FHIR Genomics Reporting "
-                        "conformance with a written validator, CDS rule design that "
+                        "with provenance, VEP annotation, a FHIR bundle modelled on Genomics "
+                        "Reporting IG patterns and checked by a written structural validator, CDS rule design that "
                         "protects VUS from over-action, and clinician + patient reporting.", body),
               Paragraph("Limits", h2),
               Paragraph("Demo patient and genotypes are synthetic; ClinVar classifications "
-                        "are dated snapshots and change over time. The bundle is validated "
+                        "are dated snapshots and change over time. The bundle is checked "
                         "locally and never posted to a public server. Not for clinical use.", body),
               Paragraph("Reproduce", h2),
               Paragraph("python3 fetch_clinvar.py → python3 annotate_vep.py → "
-                        "python3 pipeline.py → python3 build_report.py → python3 test_project.py", body)]
+                        "python3 pipeline.py → python3 build_report.py → python3 -m pytest tests/ -q", body)]
     doc.build(story)
     print("built figures, clinician_report.html, REPORT.md, DATA_DICTIONARY.md, CASE_STUDY.pdf")
 
