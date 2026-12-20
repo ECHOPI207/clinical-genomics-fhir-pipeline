@@ -70,11 +70,26 @@ def sig_class(sig):
     return "B/LB"
 
 
-def build_vcf(variants, carried):
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
+# A low-coverage call that QC must reject: a real Pathogenic BRCA1 variant
+# seen in only 9 reads at 11% alt fraction (synthetic demo assignment). It is
+# written to the VCF to show that a weak call never reaches the report or CDS.
+QC_FAIL_DEMO = {"VCV004890846.1": {"GT": "0/1", "DP": 9, "GQ": 22, "AD": (8, 1)}}
+
+
+def demo_format(accession, gt, index):
+    """Deterministic synthetic FORMAT values for the demo patient's calls."""
+    if accession in QC_FAIL_DEMO:
+        f = QC_FAIL_DEMO[accession]
+        return f"{f['GT']}:{f['DP']}:{f['GQ']}:{f['AD'][0]},{f['AD'][1]}"
+    dp = 38 + 7 * index
+    alt = dp if gt == "1/1" else dp // 2 + index % 3
+    return f"{gt}:{dp}:99:{dp - alt},{alt}"
+
+
+def build_vcf(variants, carried, file_date="20261202"):
     lines = [
         "##fileformat=VCFv4.2",
-        f"##fileDate={stamp}",
+        f"##fileDate={file_date}",
         "##source=ClinicalGenomicsFHIRPipeline (ClinVar-derived panel, GRCh38)",
         "##reference=GRCh38",
         '##contig=<ID=17,length=83257441>',
@@ -83,18 +98,37 @@ def build_vcf(variants, carried):
         '##INFO=<ID=CLNSIG,Number=1,Type=String,Description="ClinVar germline significance">',
         '##INFO=<ID=CSQ,Number=1,Type=String,Description="VEP most severe consequence">',
         '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype (synthetic demo assignment)">',
+        '##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Read depth (synthetic)">',
+        '##FORMAT=<ID=GQ,Number=1,Type=Integer,Description="Genotype quality (synthetic)">',
+        '##FORMAT=<ID=AD,Number=R,Type=Integer,Description="Allelic depths ref,alt (synthetic)">',
         "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tDEMO_PATIENT",
     ]
-    rows = [v for v in variants if v["accession_version"] in carried]
+    genotypes = {**carried, **{a: f["GT"] for a, f in QC_FAIL_DEMO.items()}}
+    rows = [v for v in variants if v["accession_version"] in genotypes]
     rows.sort(key=lambda v: v["pos_grch38"])
-    for v in rows:
+    for i, v in enumerate(rows):
         info = (f"GENE={v['gene']};CLINVAR={v['accession_version']};"
                 f"CLNSIG={v['clinical_significance'].replace(' ', '_')};"
                 f"CSQ={v['most_severe_consequence']}")
         lines.append(f"{v['chrom']}\t{v['pos_grch38']}\t{v['accession_version']}\t"
-                     f"{v['ref']}\t{v['alt']}\t.\tPASS\t{info}\tGT\t"
-                     f"{carried[v['accession_version']]}")
-    return "\n".join(lines) + "\n", rows
+                     f"{v['ref']}\t{v['alt']}\t.\tPASS\t{info}\tGT:DP:GQ:AD\t"
+                     f"{demo_format(v['accession_version'], genotypes[v['accession_version']], i)}")
+    return "\n".join(lines) + "\n", [v for v in rows if v["accession_version"] in carried]
+
+
+def calls_to_panel(passed_calls, variants):
+    """Match QC-passed VCF calls to annotated panel variants by chrom/pos/ref/alt."""
+    index = {(v["chrom"], v["pos_grch38"], v["ref"], v["alt"]): v for v in variants}
+    carried, genotypes, unmatched = [], {}, []
+    for c in passed_calls:
+        v = index.get((c["chrom"].removeprefix("chr"), c["pos"], c["ref"], c["alt"]))
+        if v is None:
+            unmatched.append(c)
+            continue
+        carried.append(v)
+        genotypes[v["accession_version"]] = c["sample"]["GT"].replace("|", "/")
+    carried.sort(key=lambda v: v["pos_grch38"])
+    return carried, genotypes, unmatched
 
 
 def cds_rules(carried_variants):
@@ -166,9 +200,9 @@ def refseq_hgvs(v):
     return c_hgvs, p_hgvs
 
 
-def variant_observation(v, patient_ref, specimen_ref, performer_ref, stamp):
+def variant_observation(v, patient_ref, specimen_ref, performer_ref, stamp, genotype):
     """Variant profile (Genomics Reporting IG STU3): what was found, no interpretation."""
-    zyg = ZYGOSITY_LOINC[CARRIED[v["accession_version"]]]
+    zyg = ZYGOSITY_LOINC[genotype]
     hgnc_code, hgnc_disp = HGNC[v["gene"]]
     c_hgvs, p_hgvs = refseq_hgvs(v)
     components = [
@@ -229,7 +263,8 @@ def implication_observation(v, variant_ref, patient_ref, performer_ref, stamp):
                           f"({v['review_status']})"}]}
 
 
-def build_bundle(carried, alerts, stamp):
+def build_bundle(carried, alerts, stamp, genotypes=None, provenance=None):
+    genotypes = genotypes or CARRIED
     patient_id, specimen_id, report_id, lab_id = (
         uid("patient/DEMO-001"), uid("specimen/blood-001"),
         uid("report/genomics-001"), uid("organization/demo-lab"))
@@ -256,7 +291,7 @@ def build_bundle(carried, alerts, stamp):
         variant_refs.append({"reference": vid})
         implication_by_accession[v["accession_version"]] = iid
         entries.append({"fullUrl": vid, "resource": variant_observation(
-            v, patient_id, specimen_id, lab_id, stamp)})
+            v, patient_id, specimen_id, lab_id, stamp, genotypes[v["accession_version"]])})
         implication_entries.append({"fullUrl": iid, "resource": implication_observation(
             v, vid, patient_id, lab_id, stamp)})
     entries += implication_entries
@@ -290,12 +325,24 @@ def build_bundle(carried, alerts, stamp):
             "detail": f"{a['gene']} {a['variant']} — {a['significance']}. {a['action']}",
             "mitigation": [{"action": cc("urn:cds:actions", "referral", a["action"]),
                             "date": stamp}]}})
+    if provenance:
+        entries.append({"fullUrl": uid("provenance/genomics-001"), "resource": {
+            "resourceType": "Provenance", "id": "genomics-report-provenance",
+            "target": [{"reference": report_id}],
+            "recorded": f"{stamp[:19]}+00:00" if stamp.endswith("Z") else stamp,
+            "activity": cc("http://terminology.hl7.org/CodeSystem/v3-DataOperation",
+                           "CREATE", "create"),
+            "agent": [{"who": {"reference": lab_id}}],
+            "entity": [{"role": "source", "what": {
+                "identifier": {"system": "urn:ietf:rfc:3986", "value": f"urn:sha256:{e['sha256']}"},
+                "display": e["display"]}} for e in provenance]}})
     return {"resourceType": "Bundle", "id": "genomics-bundle-001",
             "type": "collection", "timestamp": stamp, "entry": entries}
 
 
 ALLOWED_SYSTEMS = {"http://loinc.org", "http://snomed.info/sct", REFSEQ_SYSTEM,
-                   HGVS_SYSTEM, TBD_CODES,
+                   HGVS_SYSTEM, TBD_CODES, "urn:ietf:rfc:3986",
+                   "http://terminology.hl7.org/CodeSystem/v3-DataOperation",
                    "http://www.genenames.org",
                    "http://terminology.hl7.org/CodeSystem/observation-category",
                    "http://terminology.hl7.org/CodeSystem/v2-0074",
@@ -359,24 +406,63 @@ def validate_bundle(bundle):
     return {"valid": not errors, "errors": errors, "resource_counts": types}
 
 
-def main():
+def sha256_file(path):
+    import hashlib
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def main(argv=None):
+    import argparse
+    from vcf_qc import QC_THRESHOLDS, apply_qc, read_vcf
+    ap = argparse.ArgumentParser(description="VCF -> QC -> FHIR Genomics bundle + CDS alerts")
+    ap.add_argument("--vcf", help="patient VCF (.vcf or .vcf.gz); default: write and use the demo VCF")
+    ap.add_argument("--out", default=str(HERE / "fhir_bundle.json"))
+    args = ap.parse_args(argv)
+
     ann = json.loads((DATA / "annotated_variants.json").read_text())
     variants = ann["variants"]
     # Stamp from the annotation snapshot, so a re-run gives the same bundle.
     stamp = datetime.strptime(ann["annotated_at_utc"], "%Y%m%dT%H%M%SZ").strftime("%Y-%m-%dT%H:%M:%SZ")
-    vcf, carried = build_vcf(variants, CARRIED)
-    (HERE / "demo_patient.vcf").write_text(vcf)
+    vcf_path = Path(args.vcf) if args.vcf else HERE / "demo_patient.vcf"
+    if not args.vcf:
+        vcf, _ = build_vcf(variants, CARRIED, file_date=ann["annotated_at_utc"][:8])
+        vcf_path.write_text(vcf)
+
+    sample, calls = read_vcf(vcf_path)
+    passed, rejected = apply_qc(calls)
+    carried, genotypes, unmatched = calls_to_panel(passed, variants)
+    qc_report = {
+        "vcf": vcf_path.name, "sample": sample, "thresholds": QC_THRESHOLDS,
+        "calls": len(calls), "passed": len(passed), "rejected": len(rejected),
+        "rejected_calls": [{"id": c["id"], "chrom": c["chrom"], "pos": c["pos"],
+                            "ref": c["ref"], "alt": c["alt"], "reasons": c["qc_reasons"]}
+                           for c in rejected],
+        "passed_not_in_panel": [{"chrom": c["chrom"], "pos": c["pos"], "ref": c["ref"],
+                                 "alt": c["alt"]} for c in unmatched],
+    }
+    (DATA / "qc_report.json").write_text(json.dumps(qc_report, indent=1))
+
     alerts = cds_rules(carried)
     with open(HERE / "alerts.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(alerts[0]))
         w.writeheader(); w.writerows(alerts)
-    bundle = build_bundle(carried, alerts, stamp)
-    (HERE / "fhir_bundle.json").write_text(json.dumps(bundle, indent=1))
+    clinvar = sorted(DATA.glob("clinvar_snapshot_*.json"))[-1]
+    provenance = [
+        {"display": f"Input VCF {vcf_path.name}", "sha256": sha256_file(vcf_path)},
+        {"display": f"ClinVar snapshot {clinvar.name}", "sha256": sha256_file(clinvar)},
+        {"display": f"Ensembl VEP annotation ({ann['vep_source']}), annotated_variants.json",
+         "sha256": sha256_file(DATA / "annotated_variants.json")},
+    ]
+    bundle = build_bundle(carried, alerts, stamp, genotypes, provenance)
+    Path(args.out).write_text(json.dumps(bundle, indent=1))
     validation = validate_bundle(bundle)
     (DATA / "bundle_validation.json").write_text(json.dumps(validation, indent=1))
     summary = {
         "panel_variants_real": len(variants),
         "vep_annotated": sum(v["vep_annotated"] for v in variants),
+        "vcf_calls": len(calls),
+        "qc_passed": len(passed),
+        "qc_rejected": len(rejected),
         "carried_by_demo_patient": len(carried),
         "carried_plp": sum(1 for v in carried if sig_class(v["clinical_significance"]) == "P/LP"),
         "carried_vus": sum(1 for v in carried if sig_class(v["clinical_significance"]) == "VUS"),

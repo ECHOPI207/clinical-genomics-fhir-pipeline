@@ -128,8 +128,11 @@ support, and without pretending a demo patient is real?
 2. **Annotation:** Ensembl VEP REST (batched, HGVS on, MANE transcripts) —
    {s['vep_annotated']}/{s['panel_variants_real']} annotated; dated snapshot cached;
    the annotator falls back to cache and says so if the API fails.
-3. **VCF:** `demo_patient.vcf` — six carried calls for a clearly labelled
-   synthetic demo patient (genotypes are demonstration assignments).
+3. **VCF and QC:** `demo_patient.vcf` — seven calls for a clearly labelled
+   synthetic demo patient (genotypes, depths and qualities are demonstration
+   assignments). QC gates (FILTER = PASS, DP ≥ 20, GQ ≥ 30, VAF ≥ 0.20 het /
+   0.80 hom) keep six; the seventh, a Pathogenic BRCA1 call seen in 9 reads at
+   11% VAF, is rejected and listed in `data/qc_report.json`, so it raises no alert.
 4. **FHIR R4 bundle:** Genomics Reporting IG STU3 profiles — Patient, Organization
    (synthetic lab), Specimen, a Genomic Report, six Variant Observations (LOINC
    69548-6 with gene 48018-6, c.HGVS 48004-6, p.HGVS 48005-3, allelic state 53034-5,
@@ -179,7 +182,8 @@ python3 build_report.py && python3 -m pytest tests/ -q
 | data/selected_variants.json | 21 selected real variants |
 | data/vep_snapshot_<ts>.json | Raw Ensembl VEP REST responses |
 | data/annotated_variants.json | ClinVar + VEP merged (MANE transcript consequences) |
-| demo_patient.vcf | 6 carried calls; GT = synthetic demo assignment |
+| demo_patient.vcf | 7 calls (GT:DP:GQ:AD, synthetic); 6 pass QC |
+| data/qc_report.json | QC thresholds, rejected calls and reasons |
 
 ## FHIR bundle (fhir_bundle.json)
 Patient (synthetic, DEMO-001) · Specimen (blood, SNOMED 119297000) ·

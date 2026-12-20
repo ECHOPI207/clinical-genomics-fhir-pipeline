@@ -2070,6 +2070,68 @@
      }
     ]
    }
+  },
+  {
+   "fullUrl": "urn:uuid:800e1a5e-fe70-5a7e-a484-bd1a1360ead1",
+   "resource": {
+    "resourceType": "Provenance",
+    "id": "genomics-report-provenance",
+    "target": [
+     {
+      "reference": "urn:uuid:74e452cc-64db-5780-914a-ce6fd01a0c5e"
+     }
+    ],
+    "recorded": "2026-12-02T08:39:37+00:00",
+    "activity": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/v3-DataOperation",
+       "code": "CREATE",
+       "display": "create"
+      }
+     ],
+     "text": "create"
+    },
+    "agent": [
+     {
+      "who": {
+       "reference": "urn:uuid:2fa2e4c9-cd99-5c6f-860c-324d4963010f"
+      }
+     }
+    ],
+    "entity": [
+     {
+      "role": "source",
+      "what": {
+       "identifier": {
+        "system": "urn:ietf:rfc:3986",
+        "value": "urn:sha256:3a48cfd10e18ef2005107f25ee13354eb60b0b20d26c80f89c20b698d49f8db5"
+       },
+       "display": "Input VCF demo_patient.vcf"
+      }
+     },
+     {
+      "role": "source",
+      "what": {
+       "identifier": {
+        "system": "urn:ietf:rfc:3986",
+        "value": "urn:sha256:c1684da47dd1faef8030bdc73c752939cbd7cdafb68e1a7c73371e88eee67304"
+       },
+       "display": "ClinVar snapshot clinvar_snapshot_20261202T082239Z.json"
+      }
+     },
+     {
+      "role": "source",
+      "what": {
+       "identifier": {
+        "system": "urn:ietf:rfc:3986",
+        "value": "urn:sha256:0855a605cfffd86eefb4a486f3909196ffb9cd476d814a6ad32d2847776bbe02"
+       },
+       "display": "Ensembl VEP annotation (live Ensembl VEP REST), annotated_variants.json"
+      }
+     }
+    ]
+   }
   }
  ]
 }

@@ -1,6 +1,9 @@
 {
  "panel_variants_real": 21,
  "vep_annotated": 21,
+ "vcf_calls": 7,
+ "qc_passed": 6,
+ "qc_rejected": 1,
  "carried_by_demo_patient": 6,
  "carried_plp": 3,
  "carried_vus": 2,
@@ -14,7 +17,8 @@
   "Specimen": 1,
   "Observation": 12,
   "DiagnosticReport": 1,
-  "DetectedIssue": 5
+  "DetectedIssue": 5,
+  "Provenance": 1
  },
  "generated_at_utc": "2026-12-02T08:39:37Z"
 }

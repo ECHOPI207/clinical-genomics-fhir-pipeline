@@ -1,0 +1,29 @@
+{
+ "vcf": "demo_patient.vcf",
+ "sample": "DEMO_PATIENT",
+ "thresholds": {
+  "filter": "PASS",
+  "min_dp": 20,
+  "min_gq": 30,
+  "min_vaf_het": 0.2,
+  "min_vaf_hom": 0.8
+ },
+ "calls": 7,
+ "passed": 6,
+ "rejected": 1,
+ "rejected_calls": [
+  {
+   "id": "VCV004890846.1",
+   "chrom": "17",
+   "pos": 43074419,
+   "ref": "AA",
+   "alt": "AAA",
+   "reasons": [
+    "DP=9 < 20",
+    "GQ=22 < 30",
+    "VAF=0.111 < 0.2"
+   ]
+  }
+ ],
+ "passed_not_in_panel": []
+}
