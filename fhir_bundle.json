@@ -187,11 +187,11 @@
        "coding": [
         {
          "system": "http://varnomen.hgvs.org",
-         "code": "NP_000537.3:p.Arg280Ter",
-         "display": "NP_000537.3:p.Arg280Ter"
+         "code": "NP_000537.3:p.(Arg280Ter)",
+         "display": "NP_000537.3:p.(Arg280Ter)"
         }
        ],
-       "text": "NP_000537.3:p.Arg280Ter"
+       "text": "NP_000537.3:p.(Arg280Ter)"
       }
      },
      {
@@ -397,11 +397,11 @@
        "coding": [
         {
          "system": "http://varnomen.hgvs.org",
-         "code": "NP_000537.3:p.Asp207Gly",
-         "display": "NP_000537.3:p.Asp207Gly"
+         "code": "NP_000537.3:p.(Asp207Gly)",
+         "display": "NP_000537.3:p.(Asp207Gly)"
         }
        ],
-       "text": "NP_000537.3:p.Asp207Gly"
+       "text": "NP_000537.3:p.(Asp207Gly)"
       }
      },
      {
@@ -983,11 +983,11 @@
        "coding": [
         {
          "system": "http://varnomen.hgvs.org",
-         "code": "NP_009225.1:p.Asn1444fs",
-         "display": "NP_009225.1:p.Asn1444fs"
+         "code": "NP_009225.1:p.(Asn1444LysfsTer18)",
+         "display": "NP_009225.1:p.(Asn1444LysfsTer18)"
         }
        ],
-       "text": "NP_009225.1:p.Asn1444fs"
+       "text": "NP_009225.1:p.(Asn1444LysfsTer18)"
       }
      },
      {
@@ -1193,11 +1193,11 @@
        "coding": [
         {
          "system": "http://varnomen.hgvs.org",
-         "code": "NP_009225.1:p.Ala1039fs",
-         "display": "NP_009225.1:p.Ala1039fs"
+         "code": "NP_009225.1:p.(Ala1039ProfsTer9)",
+         "display": "NP_009225.1:p.(Ala1039ProfsTer9)"
         }
        ],
-       "text": "NP_009225.1:p.Ala1039fs"
+       "text": "NP_009225.1:p.(Ala1039ProfsTer9)"
       }
      },
      {

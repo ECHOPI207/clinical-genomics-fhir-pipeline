@@ -147,15 +147,16 @@ def genomics_categories():
 
 
 def refseq_hgvs(v):
-    """c. and p. HGVS on RefSeq accessions, both taken from the ClinVar title,
-    e.g. NM_007294.4:c.4328dup and NP_009225.1:p.Asn1444fs."""
+    """c. and p. HGVS on RefSeq accessions, e.g. NM_007294.4:c.4328dup and
+    NP_009225.1:p.(Asn1444LysfsTer18): c. from the ClinVar title, p. from VEP."""
     title = v["title"]                      # NM_007294.4(BRCA1):c.4328dup (p.Asn1444fs)
     transcript = title.split("(", 1)[0]
     cdna = title.split(":", 1)[1].split(" ", 1)[0]
     c_hgvs = f"{transcript}:{cdna}"
     p_hgvs = None
-    if "(p." in title and transcript in REFSEQ_PROTEIN:   # ClinVar's own protein change
-        p_hgvs = f"{REFSEQ_PROTEIN[transcript]}:{title.split('(p.', 1)[1].rstrip(')').join(['p.', ''])}"
+    if v.get("hgvsp") and transcript in REFSEQ_PROTEIN:
+        # protein change is predicted from the DNA change, so HGVS writes it in ()
+        p_hgvs = f"{REFSEQ_PROTEIN[transcript]}:p.({v['hgvsp'].split(':p.', 1)[1]})"
     return c_hgvs, p_hgvs
 
 
