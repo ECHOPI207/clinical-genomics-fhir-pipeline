@@ -2,10 +2,10 @@
  "resourceType": "Bundle",
  "id": "genomics-bundle-001",
  "type": "collection",
- "timestamp": "2026-12-02T08:40:51Z",
+ "timestamp": "2026-12-20T18:03:41Z",
  "entry": [
   {
-   "fullUrl": "urn:uuid:99d92dec-c926-4d13-ae8f-e66a942e06f4",
+   "fullUrl": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6",
    "resource": {
     "resourceType": "Patient",
     "id": "demo-patient-001",
@@ -30,7 +30,7 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:78eb739d-9dde-496d-b20b-1750fda6c318",
+   "fullUrl": "urn:uuid:f1e42638-448a-4afe-b08e-bb420dcb7d38",
    "resource": {
     "resourceType": "Specimen",
     "id": "specimen-blood-001",
@@ -45,7 +45,7 @@
      "text": "Blood specimen"
     },
     "subject": {
-     "reference": "urn:uuid:99d92dec-c926-4d13-ae8f-e66a942e06f4"
+     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
     },
     "note": [
      {
@@ -55,7 +55,7 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:2d410775-db19-48ae-8eea-a98dbfe08126",
+   "fullUrl": "urn:uuid:03625c34-41fe-4e0b-8ba6-0b676f8452b5",
    "resource": {
     "resourceType": "Observation",
     "id": "variant-VCV004685939",
@@ -83,12 +83,12 @@
      "text": "Genetic variant assessment"
     },
     "subject": {
-     "reference": "urn:uuid:99d92dec-c926-4d13-ae8f-e66a942e06f4"
+     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
     },
     "specimen": {
-     "reference": "urn:uuid:78eb739d-9dde-496d-b20b-1750fda6c318"
+     "reference": "urn:uuid:f1e42638-448a-4afe-b08e-bb420dcb7d38"
     },
-    "effectiveDateTime": "2026-12-02T08:40:51Z",
+    "effectiveDateTime": "2026-12-20T18:03:41Z",
     "valueCodeableConcept": {
      "coding": [
       {
@@ -185,7 +185,7 @@
        "coding": [
         {
          "system": "http://loinc.org",
-         "code": "LA6705-3",
+         "code": "LA6706-1",
          "display": "Heterozygous"
         }
        ],
@@ -197,13 +197,48 @@
        "coding": [
         {
          "system": "http://loinc.org",
-         "code": "69551-0",
-         "display": "Genomic reference sequence"
+         "code": "48013-7",
+         "display": "Genomic reference sequence [ID]"
         }
        ],
-       "text": "Genomic reference sequence"
+       "text": "Genomic reference sequence [ID]"
       },
-      "valueString": "NC_000017.11 (GRCh38 chr17:7673782 T>A)"
+      "valueCodeableConcept": {
+       "coding": [
+        {
+         "system": "http://www.ncbi.nlm.nih.gov/refseq",
+         "code": "NC_000017.11",
+         "display": "NC_000017.11"
+        }
+       ],
+       "text": "NC_000017.11"
+      }
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "69547-8",
+         "display": "Genomic ref allele [ID]"
+        }
+       ],
+       "text": "Genomic ref allele [ID]"
+      },
+      "valueString": "T"
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "69551-0",
+         "display": "Genomic alt allele [ID]"
+        }
+       ],
+       "text": "Genomic alt allele [ID]"
+      },
+      "valueString": "A"
      }
     ],
     "note": [
@@ -214,7 +249,7 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:78f22be6-c684-44b1-bd40-555da58819b1",
+   "fullUrl": "urn:uuid:815b7693-49ae-44d6-b5d7-ae0f11afee33",
    "resource": {
     "resourceType": "Observation",
     "id": "variant-VCV003972466",
@@ -242,12 +277,12 @@
      "text": "Genetic variant assessment"
     },
     "subject": {
-     "reference": "urn:uuid:99d92dec-c926-4d13-ae8f-e66a942e06f4"
+     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
     },
     "specimen": {
-     "reference": "urn:uuid:78eb739d-9dde-496d-b20b-1750fda6c318"
+     "reference": "urn:uuid:f1e42638-448a-4afe-b08e-bb420dcb7d38"
     },
-    "effectiveDateTime": "2026-12-02T08:40:51Z",
+    "effectiveDateTime": "2026-12-20T18:03:41Z",
     "valueCodeableConcept": {
      "coding": [
       {
@@ -344,7 +379,7 @@
        "coding": [
         {
          "system": "http://loinc.org",
-         "code": "LA6705-3",
+         "code": "LA6706-1",
          "display": "Heterozygous"
         }
        ],
@@ -356,13 +391,48 @@
        "coding": [
         {
          "system": "http://loinc.org",
-         "code": "69551-0",
-         "display": "Genomic reference sequence"
+         "code": "48013-7",
+         "display": "Genomic reference sequence [ID]"
         }
        ],
-       "text": "Genomic reference sequence"
+       "text": "Genomic reference sequence [ID]"
       },
-      "valueString": "NC_000017.11 (GRCh38 chr17:7674911 T>C)"
+      "valueCodeableConcept": {
+       "coding": [
+        {
+         "system": "http://www.ncbi.nlm.nih.gov/refseq",
+         "code": "NC_000017.11",
+         "display": "NC_000017.11"
+        }
+       ],
+       "text": "NC_000017.11"
+      }
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "69547-8",
+         "display": "Genomic ref allele [ID]"
+        }
+       ],
+       "text": "Genomic ref allele [ID]"
+      },
+      "valueString": "T"
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "69551-0",
+         "display": "Genomic alt allele [ID]"
+        }
+       ],
+       "text": "Genomic alt allele [ID]"
+      },
+      "valueString": "C"
      }
     ],
     "note": [
@@ -373,7 +443,7 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:741d1183-eba3-4048-9e15-576a594c3b09",
+   "fullUrl": "urn:uuid:a7af0aa3-3a60-40a1-8dd2-76624ee83ebb",
    "resource": {
     "resourceType": "Observation",
     "id": "variant-VCV004935301",
@@ -401,12 +471,12 @@
      "text": "Genetic variant assessment"
     },
     "subject": {
-     "reference": "urn:uuid:99d92dec-c926-4d13-ae8f-e66a942e06f4"
+     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
     },
     "specimen": {
-     "reference": "urn:uuid:78eb739d-9dde-496d-b20b-1750fda6c318"
+     "reference": "urn:uuid:f1e42638-448a-4afe-b08e-bb420dcb7d38"
     },
-    "effectiveDateTime": "2026-12-02T08:40:51Z",
+    "effectiveDateTime": "2026-12-20T18:03:41Z",
     "valueCodeableConcept": {
      "coding": [
       {
@@ -490,7 +560,7 @@
        "coding": [
         {
          "system": "http://loinc.org",
-         "code": "LA6706-1",
+         "code": "LA6705-3",
          "display": "Homozygous"
         }
        ],
@@ -502,13 +572,48 @@
        "coding": [
         {
          "system": "http://loinc.org",
-         "code": "69551-0",
-         "display": "Genomic reference sequence"
+         "code": "48013-7",
+         "display": "Genomic reference sequence [ID]"
         }
        ],
-       "text": "Genomic reference sequence"
+       "text": "Genomic reference sequence [ID]"
       },
-      "valueString": "NC_000017.11 (GRCh38 chr17:43044355 T>C)"
+      "valueCodeableConcept": {
+       "coding": [
+        {
+         "system": "http://www.ncbi.nlm.nih.gov/refseq",
+         "code": "NC_000017.11",
+         "display": "NC_000017.11"
+        }
+       ],
+       "text": "NC_000017.11"
+      }
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "69547-8",
+         "display": "Genomic ref allele [ID]"
+        }
+       ],
+       "text": "Genomic ref allele [ID]"
+      },
+      "valueString": "T"
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "69551-0",
+         "display": "Genomic alt allele [ID]"
+        }
+       ],
+       "text": "Genomic alt allele [ID]"
+      },
+      "valueString": "C"
      }
     ],
     "note": [
@@ -519,7 +624,7 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:f10d3f21-f282-436f-b887-e8c4b38827e9",
+   "fullUrl": "urn:uuid:b147fbf0-0b10-477b-be6b-9ffbcdc0fd4f",
    "resource": {
     "resourceType": "Observation",
     "id": "variant-VCV004935306",
@@ -547,12 +652,12 @@
      "text": "Genetic variant assessment"
     },
     "subject": {
-     "reference": "urn:uuid:99d92dec-c926-4d13-ae8f-e66a942e06f4"
+     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
     },
     "specimen": {
-     "reference": "urn:uuid:78eb739d-9dde-496d-b20b-1750fda6c318"
+     "reference": "urn:uuid:f1e42638-448a-4afe-b08e-bb420dcb7d38"
     },
-    "effectiveDateTime": "2026-12-02T08:40:51Z",
+    "effectiveDateTime": "2026-12-20T18:03:41Z",
     "valueCodeableConcept": {
      "coding": [
       {
@@ -636,7 +741,7 @@
        "coding": [
         {
          "system": "http://loinc.org",
-         "code": "LA6705-3",
+         "code": "LA6706-1",
          "display": "Heterozygous"
         }
        ],
@@ -648,13 +753,48 @@
        "coding": [
         {
          "system": "http://loinc.org",
-         "code": "69551-0",
-         "display": "Genomic reference sequence"
+         "code": "48013-7",
+         "display": "Genomic reference sequence [ID]"
         }
        ],
-       "text": "Genomic reference sequence"
+       "text": "Genomic reference sequence [ID]"
       },
-      "valueString": "NC_000017.11 (GRCh38 chr17:43045590 G>A)"
+      "valueCodeableConcept": {
+       "coding": [
+        {
+         "system": "http://www.ncbi.nlm.nih.gov/refseq",
+         "code": "NC_000017.11",
+         "display": "NC_000017.11"
+        }
+       ],
+       "text": "NC_000017.11"
+      }
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "69547-8",
+         "display": "Genomic ref allele [ID]"
+        }
+       ],
+       "text": "Genomic ref allele [ID]"
+      },
+      "valueString": "G"
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "69551-0",
+         "display": "Genomic alt allele [ID]"
+        }
+       ],
+       "text": "Genomic alt allele [ID]"
+      },
+      "valueString": "A"
      }
     ],
     "note": [
@@ -665,7 +805,7 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:c34d5c97-9f39-4734-90c2-f5305b4c01fe",
+   "fullUrl": "urn:uuid:5c696dc2-a537-47a5-94c9-c0800f166a44",
    "resource": {
     "resourceType": "Observation",
     "id": "variant-VCV005033167",
@@ -693,12 +833,12 @@
      "text": "Genetic variant assessment"
     },
     "subject": {
-     "reference": "urn:uuid:99d92dec-c926-4d13-ae8f-e66a942e06f4"
+     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
     },
     "specimen": {
-     "reference": "urn:uuid:78eb739d-9dde-496d-b20b-1750fda6c318"
+     "reference": "urn:uuid:f1e42638-448a-4afe-b08e-bb420dcb7d38"
     },
-    "effectiveDateTime": "2026-12-02T08:40:51Z",
+    "effectiveDateTime": "2026-12-20T18:03:41Z",
     "valueCodeableConcept": {
      "coding": [
       {
@@ -795,7 +935,7 @@
        "coding": [
         {
          "system": "http://loinc.org",
-         "code": "LA6705-3",
+         "code": "LA6706-1",
          "display": "Heterozygous"
         }
        ],
@@ -807,13 +947,48 @@
        "coding": [
         {
          "system": "http://loinc.org",
-         "code": "69551-0",
-         "display": "Genomic reference sequence"
+         "code": "48013-7",
+         "display": "Genomic reference sequence [ID]"
         }
        ],
-       "text": "Genomic reference sequence"
+       "text": "Genomic reference sequence [ID]"
       },
-      "valueString": "NC_000017.11 (GRCh38 chr17:43082433 C>CC)"
+      "valueCodeableConcept": {
+       "coding": [
+        {
+         "system": "http://www.ncbi.nlm.nih.gov/refseq",
+         "code": "NC_000017.11",
+         "display": "NC_000017.11"
+        }
+       ],
+       "text": "NC_000017.11"
+      }
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "69547-8",
+         "display": "Genomic ref allele [ID]"
+        }
+       ],
+       "text": "Genomic ref allele [ID]"
+      },
+      "valueString": "C"
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "69551-0",
+         "display": "Genomic alt allele [ID]"
+        }
+       ],
+       "text": "Genomic alt allele [ID]"
+      },
+      "valueString": "CC"
      }
     ],
     "note": [
@@ -824,7 +999,7 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:294da3c6-f217-429d-af4f-af88125c6160",
+   "fullUrl": "urn:uuid:b828e748-62ac-4a4f-8924-6cec7ca9135c",
    "resource": {
     "resourceType": "Observation",
     "id": "variant-VCV004880627",
@@ -852,12 +1027,12 @@
      "text": "Genetic variant assessment"
     },
     "subject": {
-     "reference": "urn:uuid:99d92dec-c926-4d13-ae8f-e66a942e06f4"
+     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
     },
     "specimen": {
-     "reference": "urn:uuid:78eb739d-9dde-496d-b20b-1750fda6c318"
+     "reference": "urn:uuid:f1e42638-448a-4afe-b08e-bb420dcb7d38"
     },
-    "effectiveDateTime": "2026-12-02T08:40:51Z",
+    "effectiveDateTime": "2026-12-20T18:03:41Z",
     "valueCodeableConcept": {
      "coding": [
       {
@@ -954,7 +1129,7 @@
        "coding": [
         {
          "system": "http://loinc.org",
-         "code": "LA6705-3",
+         "code": "LA6706-1",
          "display": "Heterozygous"
         }
        ],
@@ -966,13 +1141,48 @@
        "coding": [
         {
          "system": "http://loinc.org",
-         "code": "69551-0",
-         "display": "Genomic reference sequence"
+         "code": "48013-7",
+         "display": "Genomic reference sequence [ID]"
         }
        ],
-       "text": "Genomic reference sequence"
+       "text": "Genomic reference sequence [ID]"
       },
-      "valueString": "NC_000017.11 (GRCh38 chr17:43092417 TT>T)"
+      "valueCodeableConcept": {
+       "coding": [
+        {
+         "system": "http://www.ncbi.nlm.nih.gov/refseq",
+         "code": "NC_000017.11",
+         "display": "NC_000017.11"
+        }
+       ],
+       "text": "NC_000017.11"
+      }
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "69547-8",
+         "display": "Genomic ref allele [ID]"
+        }
+       ],
+       "text": "Genomic ref allele [ID]"
+      },
+      "valueString": "TT"
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "69551-0",
+         "display": "Genomic alt allele [ID]"
+        }
+       ],
+       "text": "Genomic alt allele [ID]"
+      },
+      "valueString": "T"
      }
     ],
     "note": [
@@ -983,7 +1193,7 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:72ec0ca9-81ee-4304-8331-2658b558d3ee",
+   "fullUrl": "urn:uuid:1f3c5b28-cbc0-428a-9c74-91fecf9f3024",
    "resource": {
     "resourceType": "DiagnosticReport",
     "id": "genomics-report-001",
@@ -1011,40 +1221,40 @@
      "text": "Laboratory report"
     },
     "subject": {
-     "reference": "urn:uuid:99d92dec-c926-4d13-ae8f-e66a942e06f4"
+     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
     },
     "specimen": [
      {
-      "reference": "urn:uuid:78eb739d-9dde-496d-b20b-1750fda6c318"
+      "reference": "urn:uuid:f1e42638-448a-4afe-b08e-bb420dcb7d38"
      }
     ],
-    "effectiveDateTime": "2026-12-02T08:40:51Z",
-    "issued": "2026-12-02T08:40:51Z",
+    "effectiveDateTime": "2026-12-20T18:03:41Z",
+    "issued": "2026-12-20T18:03:41Z",
     "result": [
      {
-      "reference": "urn:uuid:2d410775-db19-48ae-8eea-a98dbfe08126"
+      "reference": "urn:uuid:03625c34-41fe-4e0b-8ba6-0b676f8452b5"
      },
      {
-      "reference": "urn:uuid:78f22be6-c684-44b1-bd40-555da58819b1"
+      "reference": "urn:uuid:815b7693-49ae-44d6-b5d7-ae0f11afee33"
      },
      {
-      "reference": "urn:uuid:741d1183-eba3-4048-9e15-576a594c3b09"
+      "reference": "urn:uuid:a7af0aa3-3a60-40a1-8dd2-76624ee83ebb"
      },
      {
-      "reference": "urn:uuid:f10d3f21-f282-436f-b887-e8c4b38827e9"
+      "reference": "urn:uuid:b147fbf0-0b10-477b-be6b-9ffbcdc0fd4f"
      },
      {
-      "reference": "urn:uuid:c34d5c97-9f39-4734-90c2-f5305b4c01fe"
+      "reference": "urn:uuid:5c696dc2-a537-47a5-94c9-c0800f166a44"
      },
      {
-      "reference": "urn:uuid:294da3c6-f217-429d-af4f-af88125c6160"
+      "reference": "urn:uuid:b828e748-62ac-4a4f-8924-6cec7ca9135c"
      }
     ],
     "conclusion": "Germline panel (BRCA1, TP53) on a synthetic demo patient: 6 carried variants, 3 pathogenic/likely pathogenic. Demonstration output \u2014 not for clinical use."
    }
   },
   {
-   "fullUrl": "urn:uuid:fe7bb54c-c53d-40b9-9c32-b70dfaf8a1b1",
+   "fullUrl": "urn:uuid:dd178f2f-b18e-43ed-b0fc-e848143c33de",
    "resource": {
     "resourceType": "DetectedIssue",
     "id": "cds-r2-tp53-plp-vcv004685939.2",
@@ -1061,12 +1271,12 @@
     },
     "severity": "high",
     "patient": {
-     "reference": "urn:uuid:99d92dec-c926-4d13-ae8f-e66a942e06f4"
+     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
     },
-    "identifiedDateTime": "2026-12-02T08:40:51Z",
+    "identifiedDateTime": "2026-12-20T18:03:41Z",
     "implicated": [
      {
-      "reference": "urn:uuid:2d410775-db19-48ae-8eea-a98dbfe08126"
+      "reference": "urn:uuid:03625c34-41fe-4e0b-8ba6-0b676f8452b5"
      }
     ],
     "detail": "TP53 NM_000546.6(TP53):c.838A>T (p.Arg280Ter) \u2014 Pathogenic/Likely pathogenic. Genetics referral on Li-Fraumeni pathway; discuss surveillance protocol and cascade testing; flag radiation-sensitivity consideration for care team",
@@ -1082,13 +1292,13 @@
        ],
        "text": "Genetics referral on Li-Fraumeni pathway; discuss surveillance protocol and cascade testing; flag radiation-sensitivity consideration for care team"
       },
-      "date": "2026-12-02T08:40:51Z"
+      "date": "2026-12-20T18:03:41Z"
      }
     ]
    }
   },
   {
-   "fullUrl": "urn:uuid:c7ca8d6a-2fb9-4c0f-bb45-880015b0d79a",
+   "fullUrl": "urn:uuid:2efc2a1a-1171-4390-8da3-b9b69ee66771",
    "resource": {
     "resourceType": "DetectedIssue",
     "id": "cds-r3-vus-review-vcv003972466.2",
@@ -1105,12 +1315,12 @@
     },
     "severity": "moderate",
     "patient": {
-     "reference": "urn:uuid:99d92dec-c926-4d13-ae8f-e66a942e06f4"
+     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
     },
-    "identifiedDateTime": "2026-12-02T08:40:51Z",
+    "identifiedDateTime": "2026-12-20T18:03:41Z",
     "implicated": [
      {
-      "reference": "urn:uuid:78f22be6-c684-44b1-bd40-555da58819b1"
+      "reference": "urn:uuid:815b7693-49ae-44d6-b5d7-ae0f11afee33"
      }
     ],
     "detail": "TP53 NM_000546.6(TP53):c.620A>G (p.Asp207Gly) \u2014 Uncertain significance. No clinical action; place on variant review queue; watch ClinVar reclassification; do not use for cascade testing",
@@ -1126,13 +1336,13 @@
        ],
        "text": "No clinical action; place on variant review queue; watch ClinVar reclassification; do not use for cascade testing"
       },
-      "date": "2026-12-02T08:40:51Z"
+      "date": "2026-12-20T18:03:41Z"
      }
     ]
    }
   },
   {
-   "fullUrl": "urn:uuid:6449455a-ad8a-439a-828b-e4120607f129",
+   "fullUrl": "urn:uuid:45dfe313-e8a5-47c1-8b86-0ba63a4f367b",
    "resource": {
     "resourceType": "DetectedIssue",
     "id": "cds-r3-vus-review-vcv004935306.1",
@@ -1149,12 +1359,12 @@
     },
     "severity": "moderate",
     "patient": {
-     "reference": "urn:uuid:99d92dec-c926-4d13-ae8f-e66a942e06f4"
+     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
     },
-    "identifiedDateTime": "2026-12-02T08:40:51Z",
+    "identifiedDateTime": "2026-12-20T18:03:41Z",
     "implicated": [
      {
-      "reference": "urn:uuid:f10d3f21-f282-436f-b887-e8c4b38827e9"
+      "reference": "urn:uuid:b147fbf0-0b10-477b-be6b-9ffbcdc0fd4f"
      }
     ],
     "detail": "BRCA1 NM_007294.4(BRCA1):c.*88C>T \u2014 Uncertain significance. No clinical action; place on variant review queue; watch ClinVar reclassification; do not use for cascade testing",
@@ -1170,13 +1380,13 @@
        ],
        "text": "No clinical action; place on variant review queue; watch ClinVar reclassification; do not use for cascade testing"
       },
-      "date": "2026-12-02T08:40:51Z"
+      "date": "2026-12-20T18:03:41Z"
      }
     ]
    }
   },
   {
-   "fullUrl": "urn:uuid:23c030fe-4883-49c2-b13b-4d1e19bea7e7",
+   "fullUrl": "urn:uuid:c7b1a4d0-4f45-4791-afd0-cd3e534b76ea",
    "resource": {
     "resourceType": "DetectedIssue",
     "id": "cds-r1-brca1-plp-vcv005033167.1",
@@ -1193,12 +1403,12 @@
     },
     "severity": "high",
     "patient": {
-     "reference": "urn:uuid:99d92dec-c926-4d13-ae8f-e66a942e06f4"
+     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
     },
-    "identifiedDateTime": "2026-12-02T08:40:51Z",
+    "identifiedDateTime": "2026-12-20T18:03:41Z",
     "implicated": [
      {
-      "reference": "urn:uuid:c34d5c97-9f39-4734-90c2-f5305b4c01fe"
+      "reference": "urn:uuid:5c696dc2-a537-47a5-94c9-c0800f166a44"
      }
     ],
     "detail": "BRCA1 NM_007294.4(BRCA1):c.4328dup (p.Asn1444fs) \u2014 Pathogenic. Urgent genetics referral; HBOC risk-management discussion; cascade testing offer to first-degree relatives",
@@ -1214,13 +1424,13 @@
        ],
        "text": "Urgent genetics referral; HBOC risk-management discussion; cascade testing offer to first-degree relatives"
       },
-      "date": "2026-12-02T08:40:51Z"
+      "date": "2026-12-20T18:03:41Z"
      }
     ]
    }
   },
   {
-   "fullUrl": "urn:uuid:22730a56-c482-4acc-8ed4-ab200af42527",
+   "fullUrl": "urn:uuid:99a0ff51-748b-4733-9fa3-9964bd6c663c",
    "resource": {
     "resourceType": "DetectedIssue",
     "id": "cds-r1-brca1-plp-vcv004880627.2",
@@ -1237,12 +1447,12 @@
     },
     "severity": "high",
     "patient": {
-     "reference": "urn:uuid:99d92dec-c926-4d13-ae8f-e66a942e06f4"
+     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
     },
-    "identifiedDateTime": "2026-12-02T08:40:51Z",
+    "identifiedDateTime": "2026-12-20T18:03:41Z",
     "implicated": [
      {
-      "reference": "urn:uuid:294da3c6-f217-429d-af4f-af88125c6160"
+      "reference": "urn:uuid:b828e748-62ac-4a4f-8924-6cec7ca9135c"
      }
     ],
     "detail": "BRCA1 NM_007294.4(BRCA1):c.3114del (p.Ala1039fs) \u2014 Likely pathogenic. Urgent genetics referral; HBOC risk-management discussion; cascade testing offer to first-degree relatives",
@@ -1258,7 +1468,7 @@
        ],
        "text": "Urgent genetics referral; HBOC risk-management discussion; cascade testing offer to first-degree relatives"
       },
-      "date": "2026-12-02T08:40:51Z"
+      "date": "2026-12-20T18:03:41Z"
      }
     ]
    }

@@ -37,7 +37,7 @@ consistent with ClinVar classifications, an internal consistency check the
 pipeline surfaces rather than hides.
 
 ## Safety and honesty
-- The bundle is validated **locally only**. Even synthetic genomic reports are
+- The bundle is checked **locally only** (structural validator in `pipeline.py`). Even synthetic genomic reports are
   not posted to public FHIR servers: there is no need, and the habit of
   keeping genomic data local is the correct default.
 - Demo patient and genotypes are synthetic and labelled in every output;
@@ -48,5 +48,5 @@ pipeline surfaces rather than hides.
 ## Reproduce
 ```bash
 python3 fetch_clinvar.py && python3 annotate_vep.py && python3 pipeline.py
-python3 build_report.py && python3 test_project.py
+python3 build_report.py && python3 -m pytest tests/ -q
 ```

@@ -33,14 +33,22 @@ CARRIED = {
     "VCV004935301.1": "1/1",   # BRCA1 c.*1323A>G Likely benign
 }
 
-SIG_LOINC = {  # LOINC answer list for 53037-8 clinical significance
+# LOINC answer codes, checked against loinc.org on 2026-12-20:
+#   53037-8 clinical significance, answer list LL4034-6 (ACMG)
+#   53034-5 allelic state, answer list LL381-5
+SIG_LOINC = {  # LOINC answer list LL4034-6 for 53037-8 clinical significance
     "Pathogenic": ("LA6668-3", "Pathogenic"),
     "Likely pathogenic": ("LA26332-9", "Likely pathogenic"),
     "Pathogenic/Likely pathogenic": ("LA6668-3", "Pathogenic"),
     "Uncertain significance": ("LA26333-7", "Uncertain significance"),
     "Likely benign": ("LA26334-5", "Likely benign"),
-    "Benign": ("LA6669-1", "Benign"),
+    "Benign": ("LA6675-8", "Benign"),
 }
+ZYGOSITY_LOINC = {  # LOINC answer list LL381-5 for 53034-5 allelic state
+    "0/1": ("LA6706-1", "Heterozygous"),
+    "1/1": ("LA6705-3", "Homozygous"),
+}
+REFSEQ_SYSTEM = "http://www.ncbi.nlm.nih.gov/refseq"
 HGNC = {"BRCA1": ("HGNC:1100", "BRCA1"), "TP53": ("HGNC:11998", "TP53")}
 
 
@@ -136,7 +144,7 @@ def build_bundle(carried, alerts, stamp):
         obs_by_accession[v["accession_version"]] = oid
         obs_refs.append({"reference": oid})
         gt = CARRIED[v["accession_version"]]
-        zyg = ("LA6705-3", "Heterozygous") if gt == "0/1" else ("LA6706-1", "Homozygous")
+        zyg = ZYGOSITY_LOINC[gt]
         sig_code, sig_disp = SIG_LOINC[v["clinical_significance"]]
         hgnc_code, hgnc_disp = HGNC[v["gene"]]
         components = [
@@ -148,8 +156,12 @@ def build_bundle(carried, alerts, stamp):
              "valueCodeableConcept": cc("http://loinc.org", sig_code, sig_disp)},
             {"code": cc("http://loinc.org", "53034-5", "Allelic state"),
              "valueCodeableConcept": cc("http://loinc.org", zyg[0], zyg[1])},
-            {"code": cc("http://loinc.org", "69551-0", "Genomic reference sequence"),
-             "valueString": f"{v['refseq_chrom']} (GRCh38 chr{v['chrom']}:{v['pos_grch38']} {v['ref']}>{v['alt']})"},
+            {"code": cc("http://loinc.org", "48013-7", "Genomic reference sequence [ID]"),
+             "valueCodeableConcept": cc(REFSEQ_SYSTEM, v["refseq_chrom"], v["refseq_chrom"])},
+            {"code": cc("http://loinc.org", "69547-8", "Genomic ref allele [ID]"),
+             "valueString": v["ref"]},
+            {"code": cc("http://loinc.org", "69551-0", "Genomic alt allele [ID]"),
+             "valueString": v["alt"]},
         ]
         if v.get("hgvsp"):
             components.insert(2, {
@@ -201,7 +213,7 @@ def build_bundle(carried, alerts, stamp):
             "type": "collection", "timestamp": stamp, "entry": entries}
 
 
-ALLOWED_SYSTEMS = {"http://loinc.org", "http://snomed.info/sct",
+ALLOWED_SYSTEMS = {"http://loinc.org", "http://snomed.info/sct", REFSEQ_SYSTEM,
                    "http://www.genenames.org",
                    "http://terminology.hl7.org/CodeSystem/observation-category",
                    "http://terminology.hl7.org/CodeSystem/v2-0074",
