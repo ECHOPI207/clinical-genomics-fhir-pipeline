@@ -2,10 +2,10 @@
  "resourceType": "Bundle",
  "id": "genomics-bundle-001",
  "type": "collection",
- "timestamp": "2026-12-20T18:03:41Z",
+ "timestamp": "2026-12-20T18:15:04Z",
  "entry": [
   {
-   "fullUrl": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6",
+   "fullUrl": "urn:uuid:76330f59-a45f-40a6-9fa7-3fe77a757f2f",
    "resource": {
     "resourceType": "Patient",
     "id": "demo-patient-001",
@@ -30,7 +30,7 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:f1e42638-448a-4afe-b08e-bb420dcb7d38",
+   "fullUrl": "urn:uuid:9235f7dd-93d5-4838-a7b4-d17a4e25d73d",
    "resource": {
     "resourceType": "Specimen",
     "id": "specimen-blood-001",
@@ -45,7 +45,7 @@
      "text": "Blood specimen"
     },
     "subject": {
-     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
+     "reference": "urn:uuid:76330f59-a45f-40a6-9fa7-3fe77a757f2f"
     },
     "note": [
      {
@@ -55,7 +55,7 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:03625c34-41fe-4e0b-8ba6-0b676f8452b5",
+   "fullUrl": "urn:uuid:b57c92a3-6952-4749-b017-e124903f2a66",
    "resource": {
     "resourceType": "Observation",
     "id": "variant-VCV004685939",
@@ -83,12 +83,12 @@
      "text": "Genetic variant assessment"
     },
     "subject": {
-     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
+     "reference": "urn:uuid:76330f59-a45f-40a6-9fa7-3fe77a757f2f"
     },
     "specimen": {
-     "reference": "urn:uuid:f1e42638-448a-4afe-b08e-bb420dcb7d38"
+     "reference": "urn:uuid:9235f7dd-93d5-4838-a7b4-d17a4e25d73d"
     },
-    "effectiveDateTime": "2026-12-20T18:03:41Z",
+    "effectiveDateTime": "2026-12-20T18:15:04Z",
     "valueCodeableConcept": {
      "coding": [
       {
@@ -141,10 +141,10 @@
         {
          "system": "http://loinc.org",
          "code": "48005-3",
-         "display": "Amino acid change (p.HGVS)"
+         "display": "Amino acid change (pHGVS)"
         }
        ],
-       "text": "Amino acid change (p.HGVS)"
+       "text": "Amino acid change (pHGVS)"
       },
       "valueString": "ENSP00000269305.4:p.Arg280Ter"
      },
@@ -154,10 +154,10 @@
         {
          "system": "http://loinc.org",
          "code": "53037-8",
-         "display": "Genetic variation clinical significance"
+         "display": "Genetic variation clinical significance [Imp]"
         }
        ],
-       "text": "Genetic variation clinical significance"
+       "text": "Genetic variation clinical significance [Imp]"
       },
       "valueCodeableConcept": {
        "coding": [
@@ -249,7 +249,7 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:815b7693-49ae-44d6-b5d7-ae0f11afee33",
+   "fullUrl": "urn:uuid:4c21b5fc-16a2-4f03-9006-3e5d21b2c442",
    "resource": {
     "resourceType": "Observation",
     "id": "variant-VCV003972466",
@@ -277,12 +277,12 @@
      "text": "Genetic variant assessment"
     },
     "subject": {
-     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
+     "reference": "urn:uuid:76330f59-a45f-40a6-9fa7-3fe77a757f2f"
     },
     "specimen": {
-     "reference": "urn:uuid:f1e42638-448a-4afe-b08e-bb420dcb7d38"
+     "reference": "urn:uuid:9235f7dd-93d5-4838-a7b4-d17a4e25d73d"
     },
-    "effectiveDateTime": "2026-12-20T18:03:41Z",
+    "effectiveDateTime": "2026-12-20T18:15:04Z",
     "valueCodeableConcept": {
      "coding": [
       {
@@ -335,10 +335,10 @@
         {
          "system": "http://loinc.org",
          "code": "48005-3",
-         "display": "Amino acid change (p.HGVS)"
+         "display": "Amino acid change (pHGVS)"
         }
        ],
-       "text": "Amino acid change (p.HGVS)"
+       "text": "Amino acid change (pHGVS)"
       },
       "valueString": "ENSP00000269305.4:p.Asp207Gly"
      },
@@ -348,10 +348,10 @@
         {
          "system": "http://loinc.org",
          "code": "53037-8",
-         "display": "Genetic variation clinical significance"
+         "display": "Genetic variation clinical significance [Imp]"
         }
        ],
-       "text": "Genetic variation clinical significance"
+       "text": "Genetic variation clinical significance [Imp]"
       },
       "valueCodeableConcept": {
        "coding": [
@@ -443,7 +443,7 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:a7af0aa3-3a60-40a1-8dd2-76624ee83ebb",
+   "fullUrl": "urn:uuid:45825990-9af5-45c9-ae24-6c020fafe4c2",
    "resource": {
     "resourceType": "Observation",
     "id": "variant-VCV004935301",
@@ -471,12 +471,12 @@
      "text": "Genetic variant assessment"
     },
     "subject": {
-     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
+     "reference": "urn:uuid:76330f59-a45f-40a6-9fa7-3fe77a757f2f"
     },
     "specimen": {
-     "reference": "urn:uuid:f1e42638-448a-4afe-b08e-bb420dcb7d38"
+     "reference": "urn:uuid:9235f7dd-93d5-4838-a7b4-d17a4e25d73d"
     },
-    "effectiveDateTime": "2026-12-20T18:03:41Z",
+    "effectiveDateTime": "2026-12-20T18:15:04Z",
     "valueCodeableConcept": {
      "coding": [
       {
@@ -529,10 +529,10 @@
         {
          "system": "http://loinc.org",
          "code": "53037-8",
-         "display": "Genetic variation clinical significance"
+         "display": "Genetic variation clinical significance [Imp]"
         }
        ],
-       "text": "Genetic variation clinical significance"
+       "text": "Genetic variation clinical significance [Imp]"
       },
       "valueCodeableConcept": {
        "coding": [
@@ -624,7 +624,7 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:b147fbf0-0b10-477b-be6b-9ffbcdc0fd4f",
+   "fullUrl": "urn:uuid:d3dcd064-72de-43d9-916b-97206f68abc0",
    "resource": {
     "resourceType": "Observation",
     "id": "variant-VCV004935306",
@@ -652,12 +652,12 @@
      "text": "Genetic variant assessment"
     },
     "subject": {
-     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
+     "reference": "urn:uuid:76330f59-a45f-40a6-9fa7-3fe77a757f2f"
     },
     "specimen": {
-     "reference": "urn:uuid:f1e42638-448a-4afe-b08e-bb420dcb7d38"
+     "reference": "urn:uuid:9235f7dd-93d5-4838-a7b4-d17a4e25d73d"
     },
-    "effectiveDateTime": "2026-12-20T18:03:41Z",
+    "effectiveDateTime": "2026-12-20T18:15:04Z",
     "valueCodeableConcept": {
      "coding": [
       {
@@ -710,10 +710,10 @@
         {
          "system": "http://loinc.org",
          "code": "53037-8",
-         "display": "Genetic variation clinical significance"
+         "display": "Genetic variation clinical significance [Imp]"
         }
        ],
-       "text": "Genetic variation clinical significance"
+       "text": "Genetic variation clinical significance [Imp]"
       },
       "valueCodeableConcept": {
        "coding": [
@@ -805,7 +805,7 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:5c696dc2-a537-47a5-94c9-c0800f166a44",
+   "fullUrl": "urn:uuid:f1ec66c7-c8f5-46ee-abc0-ccbd26da49c1",
    "resource": {
     "resourceType": "Observation",
     "id": "variant-VCV005033167",
@@ -833,12 +833,12 @@
      "text": "Genetic variant assessment"
     },
     "subject": {
-     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
+     "reference": "urn:uuid:76330f59-a45f-40a6-9fa7-3fe77a757f2f"
     },
     "specimen": {
-     "reference": "urn:uuid:f1e42638-448a-4afe-b08e-bb420dcb7d38"
+     "reference": "urn:uuid:9235f7dd-93d5-4838-a7b4-d17a4e25d73d"
     },
-    "effectiveDateTime": "2026-12-20T18:03:41Z",
+    "effectiveDateTime": "2026-12-20T18:15:04Z",
     "valueCodeableConcept": {
      "coding": [
       {
@@ -891,10 +891,10 @@
         {
          "system": "http://loinc.org",
          "code": "48005-3",
-         "display": "Amino acid change (p.HGVS)"
+         "display": "Amino acid change (pHGVS)"
         }
        ],
-       "text": "Amino acid change (p.HGVS)"
+       "text": "Amino acid change (pHGVS)"
       },
       "valueString": "ENSP00000350283.3:p.Asn1444LysfsTer18"
      },
@@ -904,10 +904,10 @@
         {
          "system": "http://loinc.org",
          "code": "53037-8",
-         "display": "Genetic variation clinical significance"
+         "display": "Genetic variation clinical significance [Imp]"
         }
        ],
-       "text": "Genetic variation clinical significance"
+       "text": "Genetic variation clinical significance [Imp]"
       },
       "valueCodeableConcept": {
        "coding": [
@@ -999,7 +999,7 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:b828e748-62ac-4a4f-8924-6cec7ca9135c",
+   "fullUrl": "urn:uuid:b1ebdbfe-1d3f-41f6-9719-ac8b5d4ecea8",
    "resource": {
     "resourceType": "Observation",
     "id": "variant-VCV004880627",
@@ -1027,12 +1027,12 @@
      "text": "Genetic variant assessment"
     },
     "subject": {
-     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
+     "reference": "urn:uuid:76330f59-a45f-40a6-9fa7-3fe77a757f2f"
     },
     "specimen": {
-     "reference": "urn:uuid:f1e42638-448a-4afe-b08e-bb420dcb7d38"
+     "reference": "urn:uuid:9235f7dd-93d5-4838-a7b4-d17a4e25d73d"
     },
-    "effectiveDateTime": "2026-12-20T18:03:41Z",
+    "effectiveDateTime": "2026-12-20T18:15:04Z",
     "valueCodeableConcept": {
      "coding": [
       {
@@ -1085,10 +1085,10 @@
         {
          "system": "http://loinc.org",
          "code": "48005-3",
-         "display": "Amino acid change (p.HGVS)"
+         "display": "Amino acid change (pHGVS)"
         }
        ],
-       "text": "Amino acid change (p.HGVS)"
+       "text": "Amino acid change (pHGVS)"
       },
       "valueString": "ENSP00000350283.3:p.Ala1039ProfsTer9"
      },
@@ -1098,10 +1098,10 @@
         {
          "system": "http://loinc.org",
          "code": "53037-8",
-         "display": "Genetic variation clinical significance"
+         "display": "Genetic variation clinical significance [Imp]"
         }
        ],
-       "text": "Genetic variation clinical significance"
+       "text": "Genetic variation clinical significance [Imp]"
       },
       "valueCodeableConcept": {
        "coding": [
@@ -1193,7 +1193,7 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:1f3c5b28-cbc0-428a-9c74-91fecf9f3024",
+   "fullUrl": "urn:uuid:06f519d9-6e8a-4266-93a5-8c9c1a1b6370",
    "resource": {
     "resourceType": "DiagnosticReport",
     "id": "genomics-report-001",
@@ -1221,40 +1221,40 @@
      "text": "Laboratory report"
     },
     "subject": {
-     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
+     "reference": "urn:uuid:76330f59-a45f-40a6-9fa7-3fe77a757f2f"
     },
     "specimen": [
      {
-      "reference": "urn:uuid:f1e42638-448a-4afe-b08e-bb420dcb7d38"
+      "reference": "urn:uuid:9235f7dd-93d5-4838-a7b4-d17a4e25d73d"
      }
     ],
-    "effectiveDateTime": "2026-12-20T18:03:41Z",
-    "issued": "2026-12-20T18:03:41Z",
+    "effectiveDateTime": "2026-12-20T18:15:04Z",
+    "issued": "2026-12-20T18:15:04Z",
     "result": [
      {
-      "reference": "urn:uuid:03625c34-41fe-4e0b-8ba6-0b676f8452b5"
+      "reference": "urn:uuid:b57c92a3-6952-4749-b017-e124903f2a66"
      },
      {
-      "reference": "urn:uuid:815b7693-49ae-44d6-b5d7-ae0f11afee33"
+      "reference": "urn:uuid:4c21b5fc-16a2-4f03-9006-3e5d21b2c442"
      },
      {
-      "reference": "urn:uuid:a7af0aa3-3a60-40a1-8dd2-76624ee83ebb"
+      "reference": "urn:uuid:45825990-9af5-45c9-ae24-6c020fafe4c2"
      },
      {
-      "reference": "urn:uuid:b147fbf0-0b10-477b-be6b-9ffbcdc0fd4f"
+      "reference": "urn:uuid:d3dcd064-72de-43d9-916b-97206f68abc0"
      },
      {
-      "reference": "urn:uuid:5c696dc2-a537-47a5-94c9-c0800f166a44"
+      "reference": "urn:uuid:f1ec66c7-c8f5-46ee-abc0-ccbd26da49c1"
      },
      {
-      "reference": "urn:uuid:b828e748-62ac-4a4f-8924-6cec7ca9135c"
+      "reference": "urn:uuid:b1ebdbfe-1d3f-41f6-9719-ac8b5d4ecea8"
      }
     ],
     "conclusion": "Germline panel (BRCA1, TP53) on a synthetic demo patient: 6 carried variants, 3 pathogenic/likely pathogenic. Demonstration output \u2014 not for clinical use."
    }
   },
   {
-   "fullUrl": "urn:uuid:dd178f2f-b18e-43ed-b0fc-e848143c33de",
+   "fullUrl": "urn:uuid:7fdd6a45-416e-4e65-ae4a-3678f9f056af",
    "resource": {
     "resourceType": "DetectedIssue",
     "id": "cds-r2-tp53-plp-vcv004685939.2",
@@ -1271,12 +1271,12 @@
     },
     "severity": "high",
     "patient": {
-     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
+     "reference": "urn:uuid:76330f59-a45f-40a6-9fa7-3fe77a757f2f"
     },
-    "identifiedDateTime": "2026-12-20T18:03:41Z",
+    "identifiedDateTime": "2026-12-20T18:15:04Z",
     "implicated": [
      {
-      "reference": "urn:uuid:03625c34-41fe-4e0b-8ba6-0b676f8452b5"
+      "reference": "urn:uuid:b57c92a3-6952-4749-b017-e124903f2a66"
      }
     ],
     "detail": "TP53 NM_000546.6(TP53):c.838A>T (p.Arg280Ter) \u2014 Pathogenic/Likely pathogenic. Genetics referral on Li-Fraumeni pathway; discuss surveillance protocol and cascade testing; flag radiation-sensitivity consideration for care team",
@@ -1292,13 +1292,13 @@
        ],
        "text": "Genetics referral on Li-Fraumeni pathway; discuss surveillance protocol and cascade testing; flag radiation-sensitivity consideration for care team"
       },
-      "date": "2026-12-20T18:03:41Z"
+      "date": "2026-12-20T18:15:04Z"
      }
     ]
    }
   },
   {
-   "fullUrl": "urn:uuid:2efc2a1a-1171-4390-8da3-b9b69ee66771",
+   "fullUrl": "urn:uuid:37939782-4f29-47d1-a19a-572e3648d6db",
    "resource": {
     "resourceType": "DetectedIssue",
     "id": "cds-r3-vus-review-vcv003972466.2",
@@ -1315,12 +1315,12 @@
     },
     "severity": "moderate",
     "patient": {
-     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
+     "reference": "urn:uuid:76330f59-a45f-40a6-9fa7-3fe77a757f2f"
     },
-    "identifiedDateTime": "2026-12-20T18:03:41Z",
+    "identifiedDateTime": "2026-12-20T18:15:04Z",
     "implicated": [
      {
-      "reference": "urn:uuid:815b7693-49ae-44d6-b5d7-ae0f11afee33"
+      "reference": "urn:uuid:4c21b5fc-16a2-4f03-9006-3e5d21b2c442"
      }
     ],
     "detail": "TP53 NM_000546.6(TP53):c.620A>G (p.Asp207Gly) \u2014 Uncertain significance. No clinical action; place on variant review queue; watch ClinVar reclassification; do not use for cascade testing",
@@ -1336,13 +1336,13 @@
        ],
        "text": "No clinical action; place on variant review queue; watch ClinVar reclassification; do not use for cascade testing"
       },
-      "date": "2026-12-20T18:03:41Z"
+      "date": "2026-12-20T18:15:04Z"
      }
     ]
    }
   },
   {
-   "fullUrl": "urn:uuid:45dfe313-e8a5-47c1-8b86-0ba63a4f367b",
+   "fullUrl": "urn:uuid:cd612bc7-b411-4b3b-900a-b9396bff9855",
    "resource": {
     "resourceType": "DetectedIssue",
     "id": "cds-r3-vus-review-vcv004935306.1",
@@ -1359,12 +1359,12 @@
     },
     "severity": "moderate",
     "patient": {
-     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
+     "reference": "urn:uuid:76330f59-a45f-40a6-9fa7-3fe77a757f2f"
     },
-    "identifiedDateTime": "2026-12-20T18:03:41Z",
+    "identifiedDateTime": "2026-12-20T18:15:04Z",
     "implicated": [
      {
-      "reference": "urn:uuid:b147fbf0-0b10-477b-be6b-9ffbcdc0fd4f"
+      "reference": "urn:uuid:d3dcd064-72de-43d9-916b-97206f68abc0"
      }
     ],
     "detail": "BRCA1 NM_007294.4(BRCA1):c.*88C>T \u2014 Uncertain significance. No clinical action; place on variant review queue; watch ClinVar reclassification; do not use for cascade testing",
@@ -1380,13 +1380,13 @@
        ],
        "text": "No clinical action; place on variant review queue; watch ClinVar reclassification; do not use for cascade testing"
       },
-      "date": "2026-12-20T18:03:41Z"
+      "date": "2026-12-20T18:15:04Z"
      }
     ]
    }
   },
   {
-   "fullUrl": "urn:uuid:c7b1a4d0-4f45-4791-afd0-cd3e534b76ea",
+   "fullUrl": "urn:uuid:1a2eb14a-3aee-4d02-96e9-3e090917886d",
    "resource": {
     "resourceType": "DetectedIssue",
     "id": "cds-r1-brca1-plp-vcv005033167.1",
@@ -1403,12 +1403,12 @@
     },
     "severity": "high",
     "patient": {
-     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
+     "reference": "urn:uuid:76330f59-a45f-40a6-9fa7-3fe77a757f2f"
     },
-    "identifiedDateTime": "2026-12-20T18:03:41Z",
+    "identifiedDateTime": "2026-12-20T18:15:04Z",
     "implicated": [
      {
-      "reference": "urn:uuid:5c696dc2-a537-47a5-94c9-c0800f166a44"
+      "reference": "urn:uuid:f1ec66c7-c8f5-46ee-abc0-ccbd26da49c1"
      }
     ],
     "detail": "BRCA1 NM_007294.4(BRCA1):c.4328dup (p.Asn1444fs) \u2014 Pathogenic. Urgent genetics referral; HBOC risk-management discussion; cascade testing offer to first-degree relatives",
@@ -1424,13 +1424,13 @@
        ],
        "text": "Urgent genetics referral; HBOC risk-management discussion; cascade testing offer to first-degree relatives"
       },
-      "date": "2026-12-20T18:03:41Z"
+      "date": "2026-12-20T18:15:04Z"
      }
     ]
    }
   },
   {
-   "fullUrl": "urn:uuid:99a0ff51-748b-4733-9fa3-9964bd6c663c",
+   "fullUrl": "urn:uuid:e95c4e57-efdf-4ebe-8a3d-ab02dcebc422",
    "resource": {
     "resourceType": "DetectedIssue",
     "id": "cds-r1-brca1-plp-vcv004880627.2",
@@ -1447,12 +1447,12 @@
     },
     "severity": "high",
     "patient": {
-     "reference": "urn:uuid:66c7971d-f07a-491e-aec0-b4f62d5f74c6"
+     "reference": "urn:uuid:76330f59-a45f-40a6-9fa7-3fe77a757f2f"
     },
-    "identifiedDateTime": "2026-12-20T18:03:41Z",
+    "identifiedDateTime": "2026-12-20T18:15:04Z",
     "implicated": [
      {
-      "reference": "urn:uuid:b828e748-62ac-4a4f-8924-6cec7ca9135c"
+      "reference": "urn:uuid:b1ebdbfe-1d3f-41f6-9719-ac8b5d4ecea8"
      }
     ],
     "detail": "BRCA1 NM_007294.4(BRCA1):c.3114del (p.Ala1039fs) \u2014 Likely pathogenic. Urgent genetics referral; HBOC risk-management discussion; cascade testing offer to first-degree relatives",
@@ -1468,7 +1468,7 @@
        ],
        "text": "Urgent genetics referral; HBOC risk-management discussion; cascade testing offer to first-degree relatives"
       },
-      "date": "2026-12-20T18:03:41Z"
+      "date": "2026-12-20T18:15:04Z"
      }
     ]
    }

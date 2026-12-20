@@ -152,7 +152,7 @@ def build_bundle(carried, alerts, stamp):
              "valueCodeableConcept": cc("http://www.genenames.org", hgnc_code, hgnc_disp)},
             {"code": cc("http://loinc.org", "48004-6", "DNA change (c.HGVS)"),
              "valueString": v["hgvsc"] or v["title"]},
-            {"code": cc("http://loinc.org", "53037-8", "Genetic variation clinical significance"),
+            {"code": cc("http://loinc.org", "53037-8", "Genetic variation clinical significance [Imp]"),
              "valueCodeableConcept": cc("http://loinc.org", sig_code, sig_disp)},
             {"code": cc("http://loinc.org", "53034-5", "Allelic state"),
              "valueCodeableConcept": cc("http://loinc.org", zyg[0], zyg[1])},
@@ -165,7 +165,7 @@ def build_bundle(carried, alerts, stamp):
         ]
         if v.get("hgvsp"):
             components.insert(2, {
-                "code": cc("http://loinc.org", "48005-3", "Amino acid change (p.HGVS)"),
+                "code": cc("http://loinc.org", "48005-3", "Amino acid change (pHGVS)"),
                 "valueString": v["hgvsp"]})
         entries.append({"fullUrl": oid, "resource": {
             "resourceType": "Observation", "id": f"variant-{v['accession']}",
