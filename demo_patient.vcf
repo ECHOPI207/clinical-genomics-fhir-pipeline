@@ -2,16 +2,19 @@
 ##fileDate=20261202
 ##source=ClinicalGenomicsFHIRPipeline (ClinVar-derived panel, GRCh38)
 ##reference=GRCh38
+##contig=<ID=10,length=133797422>
 ##contig=<ID=17,length=83257441>
 ##INFO=<ID=GENE,Number=1,Type=String,Description="Gene symbol">
 ##INFO=<ID=CLINVAR,Number=1,Type=String,Description="ClinVar accession">
 ##INFO=<ID=CLNSIG,Number=1,Type=String,Description="ClinVar germline significance">
 ##INFO=<ID=CSQ,Number=1,Type=String,Description="VEP most severe consequence">
+##INFO=<ID=STAR,Number=1,Type=String,Description="Star allele the variant defines">
 ##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype (synthetic demo assignment)">
 ##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Read depth (synthetic)">
 ##FORMAT=<ID=GQ,Number=1,Type=Integer,Description="Genotype quality (synthetic)">
 ##FORMAT=<ID=AD,Number=R,Type=Integer,Description="Allelic depths ref,alt (synthetic)">
 #CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	DEMO_PATIENT
+10	94781859	rs4244285	G	A	.	PASS	GENE=CYP2C19;STAR=*2	GT:DP:GQ:AD	0/1:64:99:31,33
 17	7673782	VCV004685939.2	T	A	.	PASS	GENE=TP53;CLINVAR=VCV004685939.2;CLNSIG=Pathogenic/Likely_pathogenic;CSQ=stop_gained	GT:DP:GQ:AD	0/1:38:99:19,19
 17	7674911	VCV003972466.2	T	C	.	PASS	GENE=TP53;CLINVAR=VCV003972466.2;CLNSIG=Uncertain_significance;CSQ=missense_variant	GT:DP:GQ:AD	0/1:45:99:22,23
 17	43044355	VCV004935301.1	T	C	.	PASS	GENE=BRCA1;CLINVAR=VCV004935301.1;CLNSIG=Likely_benign;CSQ=3_prime_UTR_variant	GT:DP:GQ:AD	1/1:52:99:0,52
