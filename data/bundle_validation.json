@@ -5,7 +5,7 @@
   "Patient": 1,
   "Organization": 1,
   "Specimen": 1,
-  "Observation": 12,
+  "Observation": 13,
   "DiagnosticReport": 1,
   "DetectedIssue": 5,
   "Provenance": 1

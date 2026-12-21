@@ -75,6 +75,10 @@ def sig_class(sig):
 # written to the VCF to show that a weak call never reaches the report or CDS.
 QC_FAIL_DEMO = {"VCV004890846.1": {"GT": "0/1", "DP": 9, "GQ": 22, "AD": (8, 1)}}
 
+# Pharmacogenomic demo call: CYP2C19*2 (rs4244285, NC_000010.11:g.94781859G>A),
+# heterozygous, so the demo patient is CYP2C19 *1/*2 (synthetic demo assignment).
+PGX_DEMO = [("10", 94781859, "rs4244285", "G", "A", "GENE=CYP2C19;STAR=*2", "0/1:64:99:31,33")]
+
 
 def demo_format(accession, gt, index):
     """Deterministic synthetic FORMAT values for the demo patient's calls."""
@@ -92,17 +96,21 @@ def build_vcf(variants, carried, file_date="20261202"):
         f"##fileDate={file_date}",
         "##source=ClinicalGenomicsFHIRPipeline (ClinVar-derived panel, GRCh38)",
         "##reference=GRCh38",
+        '##contig=<ID=10,length=133797422>',
         '##contig=<ID=17,length=83257441>',
         '##INFO=<ID=GENE,Number=1,Type=String,Description="Gene symbol">',
         '##INFO=<ID=CLINVAR,Number=1,Type=String,Description="ClinVar accession">',
         '##INFO=<ID=CLNSIG,Number=1,Type=String,Description="ClinVar germline significance">',
         '##INFO=<ID=CSQ,Number=1,Type=String,Description="VEP most severe consequence">',
+        '##INFO=<ID=STAR,Number=1,Type=String,Description="Star allele the variant defines">',
         '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype (synthetic demo assignment)">',
         '##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Read depth (synthetic)">',
         '##FORMAT=<ID=GQ,Number=1,Type=Integer,Description="Genotype quality (synthetic)">',
         '##FORMAT=<ID=AD,Number=R,Type=Integer,Description="Allelic depths ref,alt (synthetic)">',
         "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tDEMO_PATIENT",
     ]
+    for chrom, pos, rsid, ref, alt, info, fmt in PGX_DEMO:
+        lines.append(f"{chrom}\t{pos}\t{rsid}\t{ref}\t{alt}\t.\tPASS\t{info}\tGT:DP:GQ:AD\t{fmt}")
     genotypes = {**carried, **{a: f["GT"] for a, f in QC_FAIL_DEMO.items()}}
     rows = [v for v in variants if v["accession_version"] in genotypes]
     rows.sort(key=lambda v: v["pos_grch38"])
@@ -169,6 +177,7 @@ GR = "http://hl7.org/fhir/uv/genomics-reporting"
 PROFILE_VARIANT = f"{GR}/StructureDefinition/variant"
 PROFILE_IMPLICATION = f"{GR}/StructureDefinition/diagnostic-implication"
 PROFILE_REPORT = f"{GR}/StructureDefinition/genomic-report"
+PROFILE_GENOTYPE = f"{GR}/StructureDefinition/genotype"
 TBD_CODES = f"{GR}/CodeSystem/tbd-codes-cs"
 HGVS_SYSTEM = "http://varnomen.hgvs.org"
 OBS_CATEGORY = "http://terminology.hl7.org/CodeSystem/observation-category"
@@ -263,7 +272,7 @@ def implication_observation(v, variant_ref, patient_ref, performer_ref, stamp):
                           f"({v['review_status']})"}]}
 
 
-def build_bundle(carried, alerts, stamp, genotypes=None, provenance=None):
+def build_bundle(carried, alerts, stamp, genotypes=None, provenance=None, pgx_call=None):
     genotypes = genotypes or CARRIED
     patient_id, specimen_id, report_id, lab_id = (
         uid("patient/DEMO-001"), uid("specimen/blood-001"),
@@ -295,6 +304,13 @@ def build_bundle(carried, alerts, stamp, genotypes=None, provenance=None):
         implication_entries.append({"fullUrl": iid, "resource": implication_observation(
             v, vid, patient_id, lab_id, stamp)})
     entries += implication_entries
+    pgx_refs = []
+    if pgx_call:
+        from pgx import genotype_observation
+        gid = uid("genotype/cyp2c19")
+        pgx_refs.append({"reference": gid})
+        entries.append({"fullUrl": gid, "resource": genotype_observation(
+            pgx_call, patient_id, specimen_id, lab_id, stamp, PROFILE_GENOTYPE)})
     n_plp = sum(1 for v in carried if sig_class(v["clinical_significance"]) == "P/LP")
     entries.append({"fullUrl": report_id, "resource": {
         "resourceType": "DiagnosticReport", "id": "genomics-report-001",
@@ -306,10 +322,13 @@ def build_bundle(carried, alerts, stamp, genotypes=None, provenance=None):
         "performer": [{"reference": lab_id}],
         "specimen": [{"reference": specimen_id}],
         "effectiveDateTime": stamp, "issued": stamp,
-        "result": variant_refs + [{"reference": e["fullUrl"]} for e in implication_entries],
+        "result": variant_refs + [{"reference": e["fullUrl"]} for e in implication_entries] + pgx_refs,
         "conclusion": (f"Germline panel (BRCA1, TP53) on a synthetic demo patient: "
                        f"{len(carried)} carried variants, {n_plp} pathogenic/likely "
-                       f"pathogenic. Demonstration output — not for clinical use.")}})
+                       f"pathogenic."
+                       + (f" Pharmacogenomics: CYP2C19 {pgx_call['diplotype']}." if pgx_call
+                          and pgx_call.get("diplotype") else "")
+                       + " Demonstration output — not for clinical use.")}})
     for a in alerts:
         if a["severity"] == "low":
             continue
@@ -383,6 +402,10 @@ def validate_bundle(bundle):
                 required_components = ("48018-6", "53034-5")
                 if r["code"]["coding"][0]["code"] != "69548-6":
                     errors.append("Variant code is not LOINC 69548-6")
+            elif profile == PROFILE_GENOTYPE:
+                required_components = ("48018-6",)
+                if r["code"]["coding"][0]["code"] != "84413-4":
+                    errors.append("Genotype code is not LOINC 84413-4")
             elif profile == PROFILE_IMPLICATION:
                 required_components = ("53037-8",)
                 if not r.get("derivedFrom"):
@@ -432,6 +455,8 @@ def main(argv=None):
     sample, calls = read_vcf(vcf_path)
     passed, rejected = apply_qc(calls)
     carried, genotypes, unmatched = calls_to_panel(passed, variants)
+    from pgx import call_cyp2c19
+    pgx_call = call_cyp2c19(passed)
     qc_report = {
         "vcf": vcf_path.name, "sample": sample, "thresholds": QC_THRESHOLDS,
         "calls": len(calls), "passed": len(passed), "rejected": len(rejected),
@@ -455,7 +480,7 @@ def main(argv=None):
         {"display": f"Ensembl VEP annotation ({ann['vep_source']}), annotated_variants.json",
          "sha256": sha256_file(DATA / "annotated_variants.json")},
     ]
-    bundle = build_bundle(carried, alerts, stamp, genotypes, provenance)
+    bundle = build_bundle(carried, alerts, stamp, genotypes, provenance, pgx_call)
     Path(args.out).write_text(json.dumps(bundle, indent=1))
     validation = validate_bundle(bundle)
     (DATA / "bundle_validation.json").write_text(json.dumps(validation, indent=1))
@@ -471,6 +496,7 @@ def main(argv=None):
         "carried_benign": sum(1 for v in carried if sig_class(v["clinical_significance"]) == "B/LB"),
         "alerts_high": sum(1 for a in alerts if a["severity"] == "high"),
         "alerts_moderate": sum(1 for a in alerts if a["severity"] == "moderate"),
+        "cyp2c19": pgx_call["diplotype"] or pgx_call["status"],
         "bundle_valid": validation["valid"],
         "bundle_resources": validation["resource_counts"],
         "generated_at_utc": stamp,

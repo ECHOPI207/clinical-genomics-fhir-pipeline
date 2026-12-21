@@ -7,7 +7,7 @@
 | data/selected_variants.json | 21 selected real variants |
 | data/vep_snapshot_<ts>.json | Raw Ensembl VEP REST responses |
 | data/annotated_variants.json | ClinVar + VEP merged (MANE transcript consequences) |
-| demo_patient.vcf | 7 calls (GT:DP:GQ:AD, synthetic); 6 pass QC |
+| demo_patient.vcf | 8 calls (GT:DP:GQ:AD, synthetic); 7 pass QC |
 | data/qc_report.json | QC thresholds, rejected calls and reasons |
 
 ## FHIR bundle (fhir_bundle.json)

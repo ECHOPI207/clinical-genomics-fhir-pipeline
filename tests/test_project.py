@@ -137,11 +137,11 @@ def test_14_every_variant_carries_a_clinvar_accession(annotated):
     assert all(x["accession_version"].startswith("VCV") for x in annotated)
 
 
-def test_15_vcf_carries_seven_demo_calls_six_pass_qc():
+def test_15_vcf_carries_eight_demo_calls_seven_pass_qc():
     from vcf_qc import apply_qc, read_vcf
     sample, calls = read_vcf(HERE / "demo_patient.vcf")
     passed, rejected = apply_qc(calls)
-    assert (len(calls), len(passed), len(rejected)) == (7, 6, 1)
+    assert (len(calls), len(passed), len(rejected)) == (8, 7, 1)
 
 
 def test_16_three_high_alerts_in_csv():

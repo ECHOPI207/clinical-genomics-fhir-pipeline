@@ -18,11 +18,14 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import uuid
+from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import FastAPI, HTTPException
+import jwt
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 RULES_PATH = Path(__file__).with_name("cds") / "cpic_cyp2c19_clopidogrel.json"
@@ -254,8 +257,90 @@ def discovery() -> dict[str, Any]:
     return DISCOVERY
 
 
+# ---------------------------------------------------------------- auth
+# CDS Hooks clients sign each call with a JWT (ES384 or RS384) whose public keys
+# they publish as a JWK Set. CDS_TRUSTED_ISSUERS maps each trusted issuer (iss)
+# to its JWKS URL, e.g. {"https://sandbox.cds-hooks.org":
+# "https://sandbox.cds-hooks.org/.well-known/jwks.json"}. With it set, every
+# call must carry a valid token: trusted iss, a jku (if any) equal to that
+# issuer's JWKS URL, aud = this service's URL, unexpired exp, iat and a jti that
+# has not been seen before. Without it, auth is off (local development only).
+ALLOWED_ALGORITHMS = ["ES384", "RS384"]
+_seen_jti: dict[str, float] = {}
+
+
+def trusted_issuers() -> dict[str, str]:
+    issuers: dict[str, str] = json.loads(os.environ.get("CDS_TRUSTED_ISSUERS", "{}") or "{}")
+    return issuers
+
+
+@lru_cache(maxsize=8)
+def jwks_client(url: str) -> jwt.PyJWKClient:
+    return jwt.PyJWKClient(url)
+
+
+def _unauthorized(detail: str) -> HTTPException:
+    return HTTPException(status_code=401, detail=detail, headers={"WWW-Authenticate": "Bearer"})
+
+
+def verify_client(request: Request) -> dict[str, Any] | None:
+    issuers = trusted_issuers()
+    if not issuers:
+        return None
+    auth = request.headers.get("authorization", "")
+    if not auth.lower().startswith("bearer "):
+        raise _unauthorized("Bearer token required")
+    token = auth.split(" ", 1)[1].strip()
+    try:
+        header = jwt.get_unverified_header(token)
+        iss = jwt.decode(token, options={"verify_signature": False}).get("iss")
+    except jwt.PyJWTError as exc:
+        raise _unauthorized(f"Malformed token: {exc}") from exc
+    if iss not in issuers:
+        raise _unauthorized("Untrusted issuer")
+    if header.get("jku") and header["jku"] != issuers[iss]:
+        raise _unauthorized("jku does not match the issuer's registered JWKS URL")
+    base = os.environ.get("CDS_SERVICE_BASE_URL")
+    audience = f"{base.rstrip('/')}{request.url.path}" if base else str(request.url).split("?")[0]
+    try:
+        key = jwks_client(issuers[iss]).get_signing_key_from_jwt(token)
+        claims: dict[str, Any] = jwt.decode(
+            token, key.key, algorithms=ALLOWED_ALGORITHMS, audience=audience, issuer=iss,
+            options={"require": ["iss", "aud", "exp", "iat", "jti"]})
+    except jwt.PyJWTError as exc:
+        raise _unauthorized(f"Invalid token: {exc}") from exc
+    now = time.time()
+    for jti, exp in list(_seen_jti.items()):
+        if exp < now:
+            del _seen_jti[jti]
+    if claims["jti"] in _seen_jti:
+        raise _unauthorized("Token replayed (jti already used)")
+    _seen_jti[claims["jti"]] = float(claims["exp"])
+    return claims
+
+
+def order_sign_request(bundle: dict[str, Any], draft_order: dict[str, Any],
+                       patient_id: str = "demo-patient-001") -> dict[str, Any]:
+    """An order-sign request whose prefetch holds the genotype Observations of a
+    pipeline bundle: the step an EHR's FHIR server would do between the two."""
+    genotypes = [e["resource"] for e in bundle.get("entry", [])
+                 if e["resource"].get("resourceType") == "Observation"
+                 and any(c.get("code") == GENOTYPE_LOINC
+                         for c in _codings(e["resource"].get("code")))]
+    return {
+        "hookInstance": str(uuid.uuid4()),
+        "hook": "order-sign",
+        "context": {"userId": "Practitioner/demo", "patientId": patient_id,
+                    "draftOrders": {"resourceType": "Bundle", "type": "collection",
+                                    "entry": [{"resource": draft_order}]}},
+        "prefetch": {"cyp2c19": {"resourceType": "Bundle", "type": "searchset",
+                                 "entry": [{"resource": g} for g in genotypes]}},
+    }
+
+
 @app.post(f"/cds-services/{SERVICE_ID}")
-def order_sign(request: dict[str, Any]) -> dict[str, Any]:
+def order_sign(request: dict[str, Any],
+               _client: Annotated[Any, Depends(verify_client)]) -> dict[str, Any]:
     if request.get("hook") != "order-sign":
         raise HTTPException(status_code=400, detail="This service answers the order-sign hook only")
     context = request.get("context") or {}

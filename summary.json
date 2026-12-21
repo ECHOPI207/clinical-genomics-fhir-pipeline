@@ -1,8 +1,8 @@
 {
  "panel_variants_real": 21,
  "vep_annotated": 21,
- "vcf_calls": 7,
- "qc_passed": 6,
+ "vcf_calls": 8,
+ "qc_passed": 7,
  "qc_rejected": 1,
  "carried_by_demo_patient": 6,
  "carried_plp": 3,
@@ -10,12 +10,13 @@
  "carried_benign": 1,
  "alerts_high": 3,
  "alerts_moderate": 2,
+ "cyp2c19": "*1/*2",
  "bundle_valid": true,
  "bundle_resources": {
   "Patient": 1,
   "Organization": 1,
   "Specimen": 1,
-  "Observation": 12,
+  "Observation": 13,
   "DiagnosticReport": 1,
   "DetectedIssue": 5,
   "Provenance": 1
