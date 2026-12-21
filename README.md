@@ -4,6 +4,27 @@
 
 From variant to bedside alert: a VCF becomes a clinician-ready FHIR Genomics report with decision support.
 
+```mermaid
+flowchart LR
+    VCF["Patient VCF<br/>(GRCh38)"] --> QC["VCF QC<br/>PASS, DP≥20, GQ≥30, VAF"]
+    CV["ClinVar panel<br/>21 BRCA1/TP53 variants"] --> VEP["Ensembl VEP<br/>annotation"]
+    QC --> M["Match calls<br/>to panel"]
+    VEP --> M
+    QC --> PGX["CYP2C19 caller<br/>*2 *3 *17"]
+    M --> B["FHIR R4 bundle<br/>Genomics Reporting IG"]
+    PGX --> B
+    M --> R["CDS rules<br/>DetectedIssue alerts"]
+    R --> B
+    B --> V["Official HL7<br/>FHIR Validator (CI)"]
+    B --> H["CDS Hooks service<br/>clopidogrel order-sign"]
+```
+
+![Demo patient's findings by ClinVar significance](figures/significance_donut.png)
+
+*Demo patient after QC:* 6 panel variants carried, 3 pathogenic or likely
+pathogenic (each raises a high-priority alert), 2 of uncertain significance
+and 1 benign.
+
 ## What it does
 Fetches a 21-variant BRCA1/TP53 panel from ClinVar (real public variants, synthetic patient), annotates every variant with Ensembl VEP, builds a FHIR R4 bundle on the HL7 Genomics Reporting IG STU3 profiles, checked by the official HL7 FHIR Validator in CI, and raises prioritized clinical decision-support alerts.
 
